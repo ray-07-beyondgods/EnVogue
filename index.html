@@ -1,0 +1,1548 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <title>EnVogue — Personal AI Stylist</title>
+  <meta name="theme-color" content="#0B0910">
+  <meta name="color-scheme" content="dark">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%230B0910'/%3E%3Crect x='2.5' y='2.5' width='59' height='59' rx='12' fill='none' stroke='%23C9A25E' stroke-opacity='.6'/%3E%3Ctext x='32' y='46' text-anchor='middle' font-family='Bodoni Moda,Didot,Georgia,serif' font-weight='700' font-size='40' fill='%238B5CF6'%3EE%3C/text%3E%3C/svg%3E">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Bodoni+Moda:ital,wght@0,500;0,700;1,500&family=Cormorant+Garamond:ital,wght@0,500;0,600;0,700;1,400&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <style>
+    :root { color-scheme:dark; --bg:#0B0910; --card:#15101F; --field:#0F0B16; --text:#EDE3CF; --text-soft:#CFC4AE; --muted:#A8A090; --border:#3A2F4D; --border-strong:#6B5A8A; --border-gold:rgba(201,162,94,0.32); --accent:#C9A25E; --accent-ink:#14101C; --accent-soft:#1B1429; --tag:#231C32; --danger:#E0716B; --ok:#68C18B; --radius:14px; --royal:#8B5CF6; --royal-mid:#6D3BE0; --royal-deep:#4C1D95; --parchment:#F6EEDD; --serif:'Cormorant Garamond',Georgia,serif; --display:'Bodoni Moda','Didot','Playfair Display',Georgia,serif; --sans:'Plus Jakarta Sans',-apple-system,sans-serif; }
+    * { box-sizing:border-box; margin:0; padding:0; -webkit-tap-highlight-color:transparent; }
+    ::selection { background:rgba(139,92,246,0.5); color:#FFF; }
+    html, body { overflow-x:clip; }
+    body { background:var(--bg); color:var(--text); font-family:var(--sans); min-height:100vh; display:flex; justify-content:center; padding-bottom:calc(88px + env(safe-area-inset-bottom,16px)); position:relative; -webkit-font-smoothing:antialiased; }
+    body::before { content:''; position:fixed; inset:0; z-index:0; pointer-events:none; background:radial-gradient(ellipse at 50% 40%,transparent 55%,rgba(0,0,0,0.55) 100%),radial-gradient(circle at calc(100% - 46px) 64px,#0B0910 0 30px,rgba(201,162,94,0.7) 31px,rgba(201,162,94,0.26) 37px,rgba(139,92,246,0.30) 54px,transparent 160px),repeating-radial-gradient(circle at 0% 100%,transparent 0 46px,rgba(201,162,94,0.05) 47px 48px),radial-gradient(ellipse 70% 45% at 0% 100%,rgba(91,43,184,0.30),transparent 70%),radial-gradient(ellipse 60% 40% at 100% 55%,rgba(112,22,44,0.22),transparent 70%); }
+    body::after { content:''; position:fixed; inset:0; z-index:0; pointer-events:none; opacity:0.09; mix-blend-mode:screen; background-image:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='160' height='160'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/><feColorMatrix values='0 0 0 0 1 0 0 0 0 .95 0 0 0 0 .85 0 0 0 .6 0'/></filter><rect width='100%' height='100%' filter='url(%23n)'/></svg>"); }
+    body.modal-open { overflow:hidden; }
+    .app-viewport { width:100%; max-width:480px; min-width:0; position:relative; z-index:1; display:flex; flex-direction:column; }
+    .top-sticky-nav { position:sticky; top:0; z-index:40; background:rgba(11,9,16,0.95); backdrop-filter:blur(14px); -webkit-backdrop-filter:blur(14px); border-bottom:1px solid var(--border-gold); padding:calc(10px + env(safe-area-inset-top,0px)) 16px 10px; display:flex; flex-direction:column; gap:8px; }
+    .top-nav-pills { display:flex; gap:6px; overflow-x:auto; scrollbar-width:none; }
+    .top-nav-pills::-webkit-scrollbar { display:none; }
+    .top-pill { font-size:11px; font-weight:600; padding:6px 12px; min-height:40px; border-radius:20px; background:var(--tag); color:var(--text-soft); border:1px solid var(--border); cursor:pointer; white-space:nowrap; display:inline-flex; align-items:center; gap:5px; font-family:var(--sans); }
+    .top-pill.active { background:linear-gradient(180deg,var(--royal-mid),var(--royal-deep)); color:var(--parchment); border-color:var(--accent); }
+    .top-pill-cnt { font-size:10px; opacity:0.85; background:rgba(11,9,16,0.45); padding:1px 6px; border-radius:10px; }
+    .screen-view { display:none; flex-direction:column; width:100%; min-width:0; }
+    .screen-view.active { display:flex; }
+    .screen-hdr { padding:14px 20px 12px; border-bottom:1px solid var(--border-gold); position:relative; }
+    .screen-hdr::after { content:'\2726'; position:absolute; left:50%; bottom:-7px; transform:translateX(-50%); font-size:9px; line-height:1; color:var(--accent); background:var(--bg); padding:0 8px; pointer-events:none; }
+    .brand-eyebrow { font-size:11px; text-transform:uppercase; letter-spacing:2px; color:var(--accent); font-weight:700; display:block; margin-bottom:2px; }
+    .brand-line { display:flex; align-items:center; gap:10px; }
+    .brand-line::after { content:''; flex:1; height:1px; background:linear-gradient(90deg,var(--border-gold),transparent); }
+    .wordmark { font-family:var(--display); font-weight:700; font-size:20px; line-height:1.05; color:var(--royal); text-shadow:0 1px 0 #3B1A7A,0 0 24px rgba(124,58,237,0.55); }
+    .brand-sub { font-size:10px; letter-spacing:3px; text-transform:uppercase; color:var(--accent); font-weight:700; }
+    .header-row { display:flex; align-items:center; justify-content:space-between; gap:10px; flex-wrap:wrap; }
+    h1 { font-family:var(--serif); font-size:28px; font-weight:600; letter-spacing:-0.3px; color:var(--text); }
+    .header-meta { font-size:12px; color:var(--muted); font-weight:500; }
+    .dossier-pill { font-size:11px; font-weight:700; padding:6px 12px; min-height:40px; border-radius:20px; background:var(--accent-soft); border:1px solid var(--border-gold); color:var(--accent); cursor:pointer; display:inline-flex; align-items:center; gap:6px; font-family:var(--sans); }
+    .btn-link { background:none; border:none; font-size:13px; color:var(--accent); cursor:pointer; text-decoration:underline; text-underline-offset:3px; font-family:var(--sans); font-weight:600; min-height:40px; display:inline-flex; align-items:center; }
+    .pills-scroll { display:flex; gap:8px; overflow-x:auto; padding:12px 20px 6px; scrollbar-width:none; }
+    .pills-scroll::-webkit-scrollbar { display:none; }
+    .pill { font-size:13px; font-weight:500; padding:8px 15px; background:var(--tag); color:var(--text-soft); border-radius:24px; border:1px solid var(--border); white-space:nowrap; display:inline-flex; align-items:center; gap:6px; min-height:42px; cursor:pointer; font-family:var(--sans); transition:background .2s,border-color .2s; }
+    .pill:hover { border-color:var(--border-strong); }
+    .pill.active { background:linear-gradient(180deg,var(--royal-mid),var(--royal-deep)); color:var(--parchment); border-color:var(--accent); }
+    .pill.small { min-height:36px; padding:5px 11px; font-size:11.5px; }
+    .pill.shape-pill { flex-direction:column; padding:10px 12px; min-height:64px; border-radius:12px; gap:4px; font-size:11px; }
+    .batch-bar { display:none; padding:10px 16px; background:var(--accent-soft); border-bottom:1px solid var(--border-gold); justify-content:space-between; align-items:center; gap:8px; flex-wrap:wrap; }
+    .batch-bar.active { display:flex; }
+    main { padding:16px 20px; display:flex; flex-direction:column; gap:26px; }
+    .section-block { scroll-margin-top:80px; }
+    .section-hdr { display:flex; align-items:center; justify-content:space-between; margin-bottom:12px; padding-bottom:8px; border-bottom:1px solid var(--border-gold); }
+    .section-title { font-family:var(--serif); font-size:22px; font-weight:600; color:var(--text); }
+    .section-title::before { content:'\2726'; font-family:var(--sans); font-size:9px; color:var(--accent); margin-right:8px; vertical-align:3px; }
+    .btn-add-sec { background:transparent; border:none; color:var(--accent); font-size:14px; font-weight:600; cursor:pointer; padding:8px 12px; min-height:42px; display:flex; align-items:center; font-family:var(--sans); }
+    .items-list { display:flex; flex-direction:column; gap:12px; }
+    .empty-card { padding:26px 18px; background:var(--card); border:1px dashed var(--border-strong); border-radius:var(--radius); text-align:center; display:flex; flex-direction:column; align-items:center; gap:10px; margin:8px 0; }
+    .empty-icon { position:relative; width:48px; height:48px; border-radius:50%; background:radial-gradient(circle at 35% 30%,#2A1D45,var(--tag)); border:1px solid var(--border-gold); color:var(--accent); display:flex; align-items:center; justify-content:center; margin-bottom:8px; animation:levitate 6s ease-in-out infinite; box-shadow:0 0 18px rgba(139,92,246,0.25); }
+    @keyframes levitate { 0%,100% { transform:translateY(0); } 50% { transform:translateY(-6px); } }
+    .empty-title { font-family:var(--serif); font-size:21px; font-weight:600; color:var(--text); }
+    .empty-desc { font-size:13px; color:var(--muted); line-height:1.5; max-width:320px; }
+    .btn-primary { background:linear-gradient(180deg,var(--royal-mid),var(--royal-deep)); color:var(--parchment); border:1px solid rgba(201,162,94,0.6); padding:12px 20px; font-size:13px; letter-spacing:0.9px; text-transform:uppercase; font-weight:700; border-radius:24px; cursor:pointer; min-height:44px; display:inline-flex; align-items:center; justify-content:center; gap:6px; font-family:var(--sans); box-shadow:0 6px 20px rgba(91,43,184,0.35); }
+    .btn-primary:disabled { opacity:0.48; cursor:not-allowed; }
+    .btn-secondary { background:transparent; border:1px solid var(--border-strong); color:var(--text); padding:10px 14px; font-size:13px; font-weight:600; border-radius:8px; cursor:pointer; text-align:center; min-height:42px; display:inline-flex; align-items:center; justify-content:center; gap:6px; font-family:var(--sans); }
+    .btn-secondary:hover { border-color:var(--accent); }
+    .btn-danger { background:transparent; border:1px solid var(--danger); color:var(--danger); padding:10px 14px; font-size:13px; font-weight:700; border-radius:8px; cursor:pointer; text-align:center; min-height:42px; font-family:var(--sans); display:inline-flex; align-items:center; justify-content:center; }
+    .btn-danger:hover { background:var(--danger); color:var(--accent-ink); }
+    .card { position:relative; background:var(--card); border:1px solid var(--border); border-radius:var(--radius); padding:14px; box-shadow:0 6px 22px rgba(0,0,0,0.45),inset 0 0 0 3px var(--card),inset 0 0 0 4px rgba(201,162,94,0.16); display:flex; gap:12px; align-items:flex-start; cursor:pointer; }
+    .card.laundry { opacity:0.56; border-style:dashed; }
+    .card-media-wrap { position:relative; width:72px; height:72px; border-radius:10px; background:var(--field); flex-shrink:0; border:1px solid var(--border-gold); display:flex; align-items:center; justify-content:center; overflow:hidden; }
+    .card-media { width:100%; height:100%; object-fit:contain; }
+    .sketch-thumb { width:100%; height:100%; display:flex; align-items:center; justify-content:center; position:relative; color:var(--text-soft); }
+    .swatch-dot { position:absolute; bottom:5px; right:5px; width:12px; height:12px; border-radius:50%; border:1.5px solid var(--card); box-shadow:0 0 0 1px rgba(237,227,207,0.35); }
+    .card-cb-wrap { position:absolute; top:4px; left:4px; z-index:4; width:32px; height:32px; display:flex; align-items:center; justify-content:center; cursor:pointer; }
+    .card-cb { width:18px; height:18px; accent-color:var(--royal-mid); cursor:pointer; }
+    .card-body { flex:1; min-width:0; }
+    .card-row { display:flex; justify-content:space-between; align-items:flex-start; gap:6px; margin-bottom:4px; }
+    .card-name { font-family:var(--serif); font-size:19px; font-weight:600; line-height:1.25; color:var(--text); word-break:break-word; }
+    .card-actions { display:flex; gap:2px; flex-shrink:0; }
+    .icon-btn { background:transparent; border:none; color:var(--muted); cursor:pointer; width:40px; height:40px; display:flex; align-items:center; justify-content:center; border-radius:8px; flex-shrink:0; }
+    .icon-btn:hover { color:var(--text); background:var(--tag); }
+    .icon-btn.active { color:var(--accent); background:rgba(201,162,94,0.14); }
+    .icon-btn.delete:hover { color:var(--danger); }
+    .tags { display:flex; flex-wrap:wrap; gap:5px; margin-top:6px; }
+    .tag { background:var(--tag); border:1px solid var(--border); font-size:11px; font-weight:600; color:var(--text-soft); padding:3px 9px; border-radius:6px; }
+    .tag.anchor-tag { border-color:var(--accent); color:var(--accent); background:rgba(201,162,94,0.12); }
+    .tag.laundry-tag { border-color:var(--danger); color:var(--danger); background:rgba(224,113,107,0.1); }
+    .tag.archived-tag { border-color:var(--muted); color:var(--muted); font-style:italic; }
+    .note-text { margin-top:8px; font-size:12px; color:var(--muted); font-style:italic; border-left:2px solid var(--accent); padding-left:8px; }
+    .box { background:var(--card); border:1px solid var(--border); border-radius:var(--radius); padding:18px; box-shadow:0 6px 22px rgba(0,0,0,0.45),inset 0 0 0 3px var(--card),inset 0 0 0 4px rgba(201,162,94,0.16); display:flex; flex-direction:column; gap:14px; }
+    .box-hdr { border-bottom:1px solid var(--border-gold); padding-bottom:8px; }
+    .box-title { font-family:var(--serif); font-size:20px; font-weight:600; color:var(--text); }
+    .box-sub { font-size:12px; color:var(--muted); margin-top:2px; line-height:1.4; }
+    .chip-grid, .swatch-grid { display:flex; flex-wrap:wrap; gap:6px; margin-top:6px; }
+    .swatch { width:44px; height:44px; border-radius:50%; border:3px solid var(--card); outline:1px solid var(--border-strong); cursor:pointer; }
+    .swatch.active { outline:2.5px solid var(--accent); transform:scale(1.1); }
+    .stepper { display:flex; gap:8px; margin-top:6px; }
+    .stepper-btn { flex:1; text-align:center; padding:10px 0; border-radius:8px; background:var(--tag); color:var(--text); border:1px solid var(--border); font-weight:600; font-size:14px; cursor:pointer; min-height:44px; display:flex; align-items:center; justify-content:center; }
+    .stepper-btn.active { background:linear-gradient(180deg,var(--royal-mid),var(--royal-deep)); color:var(--parchment); border-color:var(--accent); }
+    .toggle-wrap { display:flex; align-items:center; justify-content:space-between; gap:16px; padding:14px; background:var(--card); border:1px solid var(--border); border-radius:var(--radius); }
+    .switch { position:relative; width:48px; height:28px; flex-shrink:0; }
+    .switch input { opacity:0; width:0; height:0; }
+    .slider { position:absolute; inset:0; background-color:#3A3248; transition:.25s; border-radius:28px; cursor:pointer; }
+    .slider:before { position:absolute; content:""; height:22px; width:22px; left:3px; bottom:3px; background:var(--text); transition:.25s; border-radius:50%; }
+    input:checked + .slider { background-color:var(--royal-mid); }
+    input:checked + .slider:before { transform:translateX(20px); background:var(--parchment); }
+    .form-grp { margin-bottom:14px; }
+    .form-row { display:grid; grid-template-columns:1fr 1fr; gap:12px; }
+    label { display:block; font-size:11px; font-weight:700; text-transform:uppercase; letter-spacing:0.8px; margin-bottom:6px; color:var(--muted); }
+    input[type="text"], input[type="number"], input[type="password"], select, textarea { width:100%; padding:10px 12px; background:var(--field); border:1px solid var(--border-strong); border-radius:8px; font-family:var(--sans); font-size:15px; color:var(--text); outline:none; min-height:44px; }
+    input:focus-visible, select:focus-visible, textarea:focus-visible { border-color:var(--accent); box-shadow:0 0 0 3px rgba(201,162,94,0.25); }
+    ::placeholder { color:#8A8296; opacity:1; }
+    select option { background:var(--card); color:var(--text); }
+    textarea { resize:vertical; min-height:74px; }
+    .upload-zone { border:1.5px dashed var(--border-strong); border-radius:8px; padding:14px; text-align:center; background:var(--field); cursor:pointer; display:flex; flex-direction:column; align-items:center; gap:6px; }
+    .preview-box { display:none; position:relative; margin-top:8px; width:100%; border-radius:6px; overflow:hidden; background:var(--field); }
+    .preview-img { width:100%; height:170px; object-fit:contain; border-radius:6px; }
+    .btn-rm-photo { position:absolute; top:8px; right:8px; background:rgba(11,9,16,0.85); color:var(--parchment); border:1px solid var(--border-strong); border-radius:50%; width:38px; height:38px; display:flex; align-items:center; justify-content:center; cursor:pointer; font-size:20px; }
+    .btn-detect { background:var(--accent); color:var(--accent-ink); border:none; padding:10px 16px; font-size:12px; text-transform:uppercase; font-weight:700; border-radius:6px; cursor:pointer; margin-top:8px; display:inline-flex; align-items:center; gap:6px; min-height:44px; font-family:var(--sans); }
+    .btn-detect:disabled { opacity:0.45; cursor:not-allowed; }
+    .outfits-col { display:flex; flex-direction:column; gap:22px; margin-top:6px; }
+    .outfit-card { background:var(--card); border:1px solid var(--border-gold); border-radius:var(--radius); overflow:hidden; box-shadow:0 10px 34px rgba(0,0,0,0.55); }
+    .studio-board { width:100%; min-height:220px; background:radial-gradient(circle at 88% 88%,rgba(236,214,160,0.95) 0 5px,rgba(201,162,94,0.28) 6px 15px,transparent 16px),radial-gradient(circle at 88% 88%,rgba(139,92,246,0.34),transparent 50%),linear-gradient(180deg,#191127 0%,#0E0A16 100%); position:relative; padding:16px; display:flex; flex-direction:column; justify-content:space-between; gap:14px; border-bottom:1px solid var(--border-gold); }
+    .studio-board-top { display:flex; justify-content:space-between; align-items:flex-start; gap:12px; }
+    .studio-badge { white-space:nowrap; font-size:10px; text-transform:uppercase; letter-spacing:1.5px; font-weight:700; background:var(--royal-deep); border:1px solid var(--border-gold); color:var(--parchment); padding:4px 10px; border-radius:12px; }
+    .studio-grid { display:grid; grid-template-columns:repeat(auto-fit,minmax(94px,1fr)); gap:10px; width:100%; }
+    .studio-item-tile { background:rgba(21,16,31,0.92); border:1px solid rgba(201,162,94,0.28); border-radius:10px; padding:10px; display:flex; flex-direction:column; gap:6px; }
+    .studio-item-tile.is-anchor { border-color:var(--accent); box-shadow:0 0 14px rgba(201,162,94,0.28); }
+    .studio-item-img { width:100%; height:68px; object-fit:contain; background:var(--field); border-radius:6px; }
+    .studio-color-chip { width:100%; height:36px; border-radius:6px; border:1px solid rgba(237,227,207,0.28); display:flex; align-items:center; justify-content:center; font-size:10px; font-weight:700; text-align:center; padding:0 4px; color:#FFF; text-shadow:0 1px 3px rgba(0,0,0,0.8); }
+    .studio-item-name { font-size:11px; font-weight:600; color:var(--text); line-height:1.25; }
+    .studio-item-meta { font-size:10px; color:var(--muted); }
+    .outfit-pieces-list { display:flex; flex-direction:column; gap:6px; }
+    .outfit-piece-row { display:flex; align-items:center; justify-content:space-between; gap:8px; padding:8px 10px; background:var(--field); border:1px solid var(--border); border-radius:8px; }
+    .outfit-piece-row.is-anchor { border-color:var(--accent); background:rgba(201,162,94,0.08); }
+    .outfit-piece-info { min-width:0; flex:1; }
+    .outfit-piece-name { font-size:12px; font-weight:600; color:var(--text); }
+    .outfit-piece-sub { font-size:10px; color:var(--muted); }
+    .btn-mini-swap { background:var(--tag); border:1px solid var(--border-strong); color:var(--text-soft); border-radius:6px; padding:6px 10px; min-height:40px; font-size:11px; font-weight:600; cursor:pointer; display:inline-flex; align-items:center; gap:4px; flex-shrink:0; font-family:var(--sans); }
+    .btn-mini-swap:disabled { opacity:0.5; cursor:wait; }
+    .prompt-box { padding:14px; background:var(--field); border:1px solid var(--border); border-radius:10px; display:flex; flex-direction:column; gap:8px; }
+    .prompt-txt { font-size:12px; color:var(--text-soft); line-height:1.55; font-style:italic; }
+    .btn-copy { align-self:flex-start; background:var(--tag); border:1px solid var(--border-strong); color:var(--text); padding:8px 14px; border-radius:6px; font-size:12px; font-weight:700; cursor:pointer; min-height:40px; display:inline-flex; align-items:center; gap:6px; font-family:var(--sans); }
+    .btn-copy.copied { background:var(--accent); color:var(--accent-ink); border-color:var(--accent); }
+    .outfit-cnt { padding:18px; display:flex; flex-direction:column; gap:14px; }
+    .outfit-actions-row { display:flex; flex-wrap:wrap; gap:8px; align-items:center; }
+    .btn-save-look, .btn-feedback { background:var(--tag); border:1px solid var(--border-strong); color:var(--text); padding:8px 13px; font-size:12px; font-weight:600; border-radius:6px; cursor:pointer; display:inline-flex; align-items:center; gap:6px; min-height:42px; font-family:var(--sans); }
+    .btn-save-look.saved { background:var(--accent); color:var(--accent-ink); border-color:var(--accent); }
+    .btn-feedback.liked { background:rgba(104,193,139,0.18); border-color:var(--ok); color:var(--ok); }
+    .btn-feedback.disliked { background:rgba(224,113,107,0.18); border-color:var(--danger); color:var(--danger); }
+    .feedback-panel { background:var(--field); border:1px solid var(--border); border-radius:10px; padding:12px; display:flex; flex-direction:column; gap:8px; }
+    .custom-fb-row { display:flex; gap:6px; align-items:center; margin-top:2px; }
+    .watchout-box { background:rgba(201,162,94,0.08); border-left:3px solid var(--accent); padding:12px 14px; border-radius:0 8px 8px 0; font-size:12.5px; color:var(--text-soft); line-height:1.5; display:flex; flex-direction:column; gap:4px; }
+    .callout { background:rgba(122,28,44,0.22); border-left:3px solid #C2564B; padding:12px 14px; border-radius:0 6px 6px 0; font-size:12px; color:#F0C9C0; line-height:1.45; }
+    .info-banner { background:var(--accent-soft); border:1px solid var(--border-gold); padding:12px 14px; border-radius:10px; font-size:12px; color:var(--text-soft); line-height:1.45; display:flex; flex-direction:column; gap:8px; }
+    .error-banner { background:rgba(122,28,44,0.24); border:1px solid var(--danger); padding:14px; border-radius:10px; font-size:12px; color:#FFDCD4; display:flex; flex-direction:column; gap:10px; }
+    .skeleton-card { background:var(--card); border:1px solid var(--border); border-radius:var(--radius); padding:18px; display:flex; flex-direction:column; gap:12px; }
+    .shimmer { background:linear-gradient(90deg,var(--tag) 25%,#2E2542 50%,var(--tag) 75%); background-size:200% 100%; animation:shimmerAnim 1.4s infinite; border-radius:8px; }
+    @keyframes shimmerAnim { 0% { background-position:200% 0; } 100% { background-position:-200% 0; } }
+    .spin { display:inline-block; width:14px; height:14px; border:2px solid rgba(201,162,94,0.3); border-top-color:var(--accent); border-radius:50%; animation:spinAnim .8s linear infinite; }
+    @keyframes spinAnim { to { transform:rotate(360deg); } }
+    .bottom-nav { position:fixed; bottom:0; left:50%; transform:translateX(-50%); width:100%; max-width:480px; height:calc(64px + env(safe-area-inset-bottom,0px)); background:rgba(14,10,22,0.94); backdrop-filter:blur(14px); -webkit-backdrop-filter:blur(14px); border-top:1px solid var(--border-gold); display:grid; grid-template-columns:repeat(4,1fr); z-index:50; padding-bottom:env(safe-area-inset-bottom,0px); }
+    .nav-btn { position:relative; background:transparent; border:none; display:flex; flex-direction:column; align-items:center; justify-content:center; gap:3px; color:var(--muted); cursor:pointer; font-size:10px; font-weight:600; min-height:44px; font-family:var(--sans); }
+    .nav-btn svg { width:22px; height:22px; stroke-width:1.75; }
+    .nav-btn.active { color:var(--accent); font-weight:700; }
+    .nav-btn.active::before { content:''; position:absolute; top:-1px; left:30%; right:30%; height:2px; background:linear-gradient(90deg,transparent,var(--accent),transparent); }
+    .modal-bg { position:fixed; inset:0; background:rgba(4,2,8,0.76); backdrop-filter:blur(5px); -webkit-backdrop-filter:blur(5px); z-index:120; display:none; align-items:flex-end; justify-content:center; }
+    .modal-bg.active { display:flex; }
+    .sheet { width:100%; max-width:480px; background:linear-gradient(180deg,#1A1428,var(--card)); border-top:1px solid var(--border-gold); border-top-left-radius:20px; border-top-right-radius:20px; max-height:90vh; display:flex; flex-direction:column; color:var(--text); overflow:hidden; }
+    .sheet-hdr { display:flex; justify-content:space-between; align-items:center; padding:18px 20px 12px; border-bottom:1px solid var(--border-gold); flex-shrink:0; }
+    .sheet-scroll { padding:16px 20px; overflow-y:auto; flex:1; -webkit-overflow-scrolling:touch; }
+    .sheet-footer { padding:12px 20px calc(16px + env(safe-area-inset-bottom,8px)); border-top:1px solid var(--border-gold); background:rgba(15,11,22,0.96); display:flex; gap:10px; flex-shrink:0; }
+    .dialog-box { width:calc(100% - 32px); max-width:420px; margin:auto; background:var(--card); border:1px solid var(--border-gold); border-radius:16px; padding:20px; display:flex; flex-direction:column; gap:14px; box-shadow:0 16px 48px rgba(0,0,0,0.75); }
+    .toast { position:fixed; bottom:calc(76px + env(safe-area-inset-bottom,12px)); left:50%; transform:translateX(-50%) translateY(20px); background:rgba(21,16,31,0.97); color:var(--text); border:1px solid var(--border-gold); box-shadow:0 8px 28px rgba(0,0,0,0.6); font-size:13px; padding:10px 18px; border-radius:30px; opacity:0; pointer-events:none; transition:.25s ease; z-index:200; display:flex; align-items:center; gap:12px; max-width:92vw; }
+    .toast.show { opacity:1; transform:translateX(-50%) translateY(0); pointer-events:auto; }
+    .btn-undo { background:var(--accent); color:var(--accent-ink); border:none; border-radius:14px; padding:6px 14px; font-size:11px; font-weight:700; cursor:pointer; min-height:34px; font-family:var(--sans); flex-shrink:0; }
+    .check-row { display:flex; align-items:center; gap:10px; font-size:13px; color:var(--text-soft); cursor:pointer; min-height:36px; }
+    .check-row input { width:18px; height:18px; accent-color:var(--royal-mid); flex-shrink:0; }
+    .collapsible-hdr { display:flex; justify-content:space-between; align-items:center; cursor:pointer; min-height:40px; }
+    .unit-tabs { display:inline-flex; border:1px solid var(--border-strong); border-radius:8px; overflow:hidden; }
+    .unit-btn { background:var(--field); color:var(--muted); border:none; padding:0 10px; min-height:40px; font-size:11px; font-weight:700; cursor:pointer; font-family:var(--sans); }
+    .unit-btn.active { background:var(--royal-mid); color:var(--parchment); }
+    @media (max-width:390px) { .form-row { grid-template-columns:1fr; } h1 { font-size:25px; } }
+    @media (prefers-reduced-motion:reduce) { .empty-icon,.shimmer,.spin { animation:none; } * { transition:none !important; } }
+    @media print {
+      :root { color-scheme:light; --bg:#FFF; --card:#FFF; --field:#FFF; --text:#1C1916; --text-soft:#38342E; --muted:#5C564E; --border:#CCC; --border-strong:#AAA; --border-gold:#CCC; --accent:#8E6B43; --tag:#F2EFEA; }
+      body { background:#FFF !important; padding:0 !important; }
+      body::before,body::after,.screen-hdr::after,.section-title::before,.top-sticky-nav,.screen-hdr,.bottom-nav,.pills-scroll,.batch-bar,.toast,.btn-save-look,.btn-feedback,.btn-mini-swap,.icon-btn,#savedFilterSection,.prompt-box,.outfit-actions-row,.feedback-panel { display:none !important; }
+      .app-viewport { max-width:100% !important; }
+      .screen-view { display:none !important; }
+      #screenSaved { display:block !important; }
+      .outfit-card { break-inside:avoid; page-break-inside:avoid; border:1px solid #CCC !important; margin-bottom:24px !important; box-shadow:none !important; }
+      .studio-board { background:#F3EFE9 !important; min-height:auto !important; }
+      .studio-item-tile { background:#FFF !important; border-color:#DDD !important; }
+      .studio-item-img { max-height:90px !important; }
+      .studio-badge { background:transparent !important; color:#1C1916 !important; border:1px solid #1C1916 !important; }
+      .watchout-box { background:#FAF7F2 !important; color:#38342E !important; border-color:#8E6B43 !important; }
+    }
+  </style>
+</head>
+<body>
+  <div class="app-viewport">
+    <div class="top-sticky-nav">
+      <div class="brand-line"><span class="wordmark">EnVogue</span><span class="brand-sub">Personal AI Stylist</span></div>
+      <div class="top-nav-pills">
+        <button type="button" class="top-pill active" id="topNavClothes" onclick="navigateTo('Clothes')">My Clothes <span class="top-pill-cnt" id="topClothesCount">0</span></button>
+        <button type="button" class="top-pill" id="topNavOutfits" onclick="navigateTo('Outfits')">Create Outfits</button>
+        <button type="button" class="top-pill" id="topNavSaved" onclick="navigateTo('Saved')">Saved <span class="top-pill-cnt" id="topSavedCount">0</span></button>
+        <button type="button" class="top-pill" id="topNavProfile" onclick="navigateTo('Profile')">Stylist Profile</button>
+      </div>
+    </div>
+
+    <!-- SCREEN 1: CLOTHES -->
+    <div id="screenClothes" class="screen-view active">
+      <div class="screen-hdr"><div class="header-row"><h1>My Clothes</h1><div style="display:flex;align-items:center;gap:8px;"><span class="header-meta" id="totalCount">0 garments</span><button type="button" class="btn-add-sec" style="padding:4px 8px;" onclick="openAddModal('Tops')">+ Add</button></div></div></div>
+      <div class="batch-bar" id="batchActionBar">
+        <span style="font-size:12px;font-weight:700;" id="batchSelectedText">0 selected</span>
+        <div style="display:flex;gap:6px;flex-wrap:wrap;">
+          <button type="button" class="btn-secondary" style="min-height:40px;padding:6px 10px;font-size:11px;" onclick="selectAllVisibleGarments()">Select Visible</button>
+          <button type="button" class="btn-primary" style="min-height:40px;padding:6px 12px;font-size:11px;" id="btnBatchCreateOutfits" onclick="createOutfitsWithSelected()">Create Outfits (0)</button>
+          <button type="button" class="btn-danger" style="min-height:40px;padding:6px 10px;font-size:11px;" onclick="deleteSelectedGarments()">Delete Selected</button>
+        </div>
+      </div>
+      <div style="padding:12px 20px 0;display:flex;gap:8px;align-items:center;">
+        <input type="text" id="wardrobeSearchInput" style="flex:1;" placeholder="Search name, color, material, detail..." oninput="renderClothes()">
+        <select id="wardrobeSortSelect" style="width:auto;min-width:116px;font-size:13px;" onchange="renderClothes()"><option value="newest">Newest</option><option value="color">By Color</option><option value="clean">Clean First</option></select>
+      </div>
+      <div class="pills-scroll" id="wardrobeCategoryPills">
+        <button type="button" class="pill active" data-cat="All" onclick="handleCategoryPillClick('All')">All</button>
+        <button type="button" class="pill" data-cat="Tops" onclick="handleCategoryPillClick('Tops')">Tops</button>
+        <button type="button" class="pill" data-cat="Bottoms" onclick="handleCategoryPillClick('Bottoms')">Bottoms</button>
+        <button type="button" class="pill" data-cat="One-Pieces / Suits" onclick="handleCategoryPillClick('One-Pieces / Suits')">One-Pieces / Suits</button>
+        <button type="button" class="pill" data-cat="Outerwear" onclick="handleCategoryPillClick('Outerwear')">Outerwear</button>
+        <button type="button" class="pill" data-cat="Footwear" onclick="handleCategoryPillClick('Footwear')">Footwear</button>
+        <button type="button" class="pill" data-cat="Accessories" onclick="handleCategoryPillClick('Accessories')">Accessories</button>
+      </div>
+      <main id="wardrobeSections"></main>
+    </div>
+
+    <!-- SCREEN 2: CREATE OUTFITS -->
+    <div id="screenOutfits" class="screen-view">
+      <div class="screen-hdr">
+        <div class="header-row"><h1>Create Outfits</h1><button type="button" class="dossier-pill" id="dossierStatusBadge" onclick="navigateTo('Profile')">Dossier: Uncalibrated</button></div>
+        <div style="display:flex;justify-content:space-between;align-items:center;margin-top:4px;"><span class="header-meta">Editorial Curation</span><span class="header-meta" id="aiModeBadge">Built-In Engine</span></div>
+      </div>
+      <div style="padding:18px 20px;display:flex;flex-direction:column;gap:18px;">
+        <div class="box">
+          <div class="box-hdr"><h2 class="box-title">Occasion, Climate &amp; Vibe</h2><p class="box-sub">Drives etiquette, layering, drape, and rationale</p></div>
+          <div class="form-grp" style="margin-bottom:0;"><label>Occasion Focus</label><div class="chip-grid" id="occasionChips"><button type="button" class="pill small" data-val="Work">Work</button><button type="button" class="pill small" data-val="Casual">Casual</button><button type="button" class="pill small" data-val="Day Date">Day Date</button><button type="button" class="pill small" data-val="Night Out">Night Out</button><button type="button" class="pill small" data-val="Wedding Guest">Wedding Guest</button><button type="button" class="pill small" data-val="Evening Party">Evening Party</button><button type="button" class="pill small" data-val="Travel">Travel</button><button type="button" class="pill small" data-val="Festive">Festive</button></div><input type="hidden" id="selectedOccasionChip"></div>
+          <div class="form-grp" style="margin-bottom:0;"><label>Weather / Climate</label><div class="chip-grid" id="weatherChips"><button type="button" class="pill small active" data-val="">Any</button><button type="button" class="pill small" data-val="Hot & Humid">Hot &amp; Humid</button><button type="button" class="pill small" data-val="Mild / Breezy">Mild / Breezy</button><button type="button" class="pill small" data-val="Chilly / Layering">Chilly / Layering</button><button type="button" class="pill small" data-val="Rainy">Rainy</button></div><input type="hidden" id="selectedWeatherChip" value=""></div>
+          <div class="form-grp" style="margin-bottom:0;"><label for="occasionCustom">Custom Setting / Nuance</label><input type="text" id="occasionCustom" placeholder="e.g. Gallery opening, indoor dinner, French tuck..."></div>
+        </div>
+
+        <div class="box">
+          <div class="box-hdr"><h2 class="box-title">Anchor / Statement Piece</h2><p class="box-sub">Optional. Lock wardrobe pieces or enter a custom centerpiece—all looks build around it.</p></div>
+          <div id="lockedAnchorChips" class="chip-grid" style="display:none;margin-top:0;"></div>
+          <div class="form-grp" style="margin-bottom:0;"><label for="anchorPieceSelect">Add Wardrobe Piece or Custom</label><select id="anchorPieceSelect" onchange="handleAnchorSelectChange()"><option value="">None — Style freely across wardrobe</option><option value="__custom__">+ Type a custom statement piece...</option></select></div>
+          <div id="anchorCustomWrap" class="form-grp" style="display:none;margin-bottom:0;"><label for="anchorPieceCustom">Custom Anchor / Statement Piece</label><input type="text" id="anchorPieceCustom" placeholder="e.g. Emerald velvet blazer, Banarasi dupatta..." oninput="renderLockedAnchorChips()"></div>
+        </div>
+
+        <div class="box">
+          <div class="box-hdr"><h2 class="box-title">Number of Looks</h2><p class="box-sub">Select 1 to 5 distinct combinations</p></div>
+          <div class="stepper" id="countSelector"><button type="button" class="stepper-btn" data-count="1">1</button><button type="button" class="stepper-btn" data-count="2">2</button><button type="button" class="stepper-btn" data-count="3">3</button><button type="button" class="stepper-btn" data-count="4">4</button><button type="button" class="stepper-btn active" data-count="5">5</button></div>
+          <input type="hidden" id="outfitCount" value="5">
+        </div>
+
+        <div class="toggle-wrap">
+          <div><span style="font-size:13px;font-weight:600;display:block;">Visual Studio Board</span><p style="font-size:11px;color:var(--muted);margin-top:2px;">Progressively renders each look's palette &amp; garment board.</p></div>
+          <label class="switch"><input type="checkbox" id="visualPreviewToggle" checked><span class="slider"></span></label>
+        </div>
+
+        <div id="wardrobeGuardrailBox" style="display:none;"></div>
+        <button type="button" class="btn-primary" id="btnGenerateOutfits" onclick="generateOutfits()">Generate Looks</button>
+        <div id="outfitsLoader" style="display:none;flex-direction:column;gap:14px;"><div class="info-banner" style="flex-direction:row;align-items:center;gap:10px;"><span class="spin"></span><span id="loaderStatusMsg">Analyzing materials &amp; drape...</span></div><div class="skeleton-card"><div class="shimmer" style="height:170px;"></div><div class="shimmer" style="height:22px;width:65%;"></div><div class="shimmer" style="height:44px;"></div></div></div>
+        <div id="aiErrorBox" style="display:none;"></div>
+        <div class="outfits-col" id="outfitsResults"></div>
+        <div class="box" id="recentBatchesBox" style="display:none;">
+          <div class="collapsible-hdr" onclick="toggleSectionBody('recentBatchesList')"><div><h2 class="box-title" style="font-size:17px;">Recent Unsaved Generations (<span id="recentBatchesCount">0</span>)</h2><p class="box-sub">Restore a previous batch without re-running</p></div><span style="color:var(--accent);font-size:12px;font-weight:700;">Show / Hide</span></div>
+          <div id="recentBatchesList" style="display:none;flex-direction:column;gap:10px;"></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- SCREEN 3: SAVED LOOKBOOK -->
+    <div id="screenSaved" class="screen-view">
+      <div class="screen-hdr"><div class="header-row"><h1>Saved Lookbook</h1><button type="button" class="btn-link" onclick="promptExportLookbookPDF()">Export (PDF)</button></div></div>
+      <div style="padding:18px 20px;display:flex;flex-direction:column;gap:14px;">
+        <div id="savedFilterSection" style="display:flex;flex-direction:column;gap:10px;">
+          <input type="text" id="savedSearchInput" placeholder="Search looks by garment, color, note, or vibe..." oninput="handleSavedSearch()">
+          <div class="pills-scroll" id="savedOccasionPills" style="padding:2px 0 6px;">
+            <button type="button" class="pill small active" data-occ="All" onclick="filterSavedByTag('All')">All</button>
+            <button type="button" class="pill small" data-occ="Work" onclick="filterSavedByTag('Work')">Work</button>
+            <button type="button" class="pill small" data-occ="Casual" onclick="filterSavedByTag('Casual')">Casual</button>
+            <button type="button" class="pill small" data-occ="Day Date" onclick="filterSavedByTag('Day Date')">Day Date</button>
+            <button type="button" class="pill small" data-occ="Night Out" onclick="filterSavedByTag('Night Out')">Night Out</button>
+            <button type="button" class="pill small" data-occ="Wedding Guest" onclick="filterSavedByTag('Wedding Guest')">Wedding Guest</button>
+            <button type="button" class="pill small" data-occ="Evening Party" onclick="filterSavedByTag('Evening Party')">Evening Party</button>
+            <button type="button" class="pill small" data-occ="Travel" onclick="filterSavedByTag('Travel')">Travel</button>
+            <button type="button" class="pill small" data-occ="Festive" onclick="filterSavedByTag('Festive')">Festive</button>
+          </div>
+          <span class="header-meta" id="savedCountLabel">0 saved looks</span>
+        </div>
+        <div class="outfits-col" id="savedOutfitsContainer"></div>
+      </div>
+    </div>
+
+    <!-- SCREEN 4: PROFILE -->
+    <div id="screenProfile" class="screen-view">
+      <div class="screen-hdr"><div class="header-row"><h1>Client Profile</h1><button type="button" class="btn-link" onclick="navigateTo('Clothes')">Back to Clothes</button></div></div>
+      <div style="padding:18px 20px;display:flex;flex-direction:column;gap:18px;">
+        <div class="box" style="background:var(--accent-soft);border-color:var(--border-gold);">
+          <div style="display:flex;justify-content:space-between;align-items:center;"><span style="font-size:11px;text-transform:uppercase;letter-spacing:1.5px;font-weight:700;color:var(--accent);">Stylist Dossier</span><span id="profileStatusBadge" style="font-size:11px;font-weight:700;background:var(--field);border:1px solid var(--border);padding:3px 10px;border-radius:12px;color:var(--text);">Uncalibrated</span></div>
+          <p style="font-size:13px;color:var(--text-soft);line-height:1.5;">All fields optional. Neutral cut defaults to an androgynous standing ghost mannequin.</p>
+        </div>
+
+        <div class="box">
+          <div class="box-hdr"><h2 class="box-title">Learned Style DNA</h2><p class="box-sub">Evolving memory built from your Likes, Dislikes, and Custom Feedback</p></div>
+          <div id="tasteSummaryBox" style="font-size:12px;color:var(--text-soft);line-height:1.55;">No feedback recorded yet.</div>
+          <button type="button" class="btn-secondary" style="font-size:12px;" onclick="confirmClearScope('taste')">Clear Learned Taste</button>
+        </div>
+
+        <div class="box">
+          <div class="collapsible-hdr" onclick="toggleSectionBody('aiSettingsBody')"><div><h2 class="box-title">AI Engine Settings (Optional)</h2><p class="box-sub">Enter your Gemini API key (stored locally) or use built-in engine</p></div><span style="color:var(--accent);font-size:12px;font-weight:700;">Expand</span></div>
+          <div id="aiSettingsBody" style="display:none;flex-direction:column;gap:12px;">
+            <div class="form-grp" style="margin-bottom:0;"><label for="profApiKey">Gemini API Key</label><input type="password" id="profApiKey" placeholder="AIzaSy... (blank = built-in stylist engine)"></div>
+            <div class="form-grp" style="margin-bottom:0;"><label for="profGeminiModel">Active Gemini Model</label><select id="profGeminiModel"><option value="gemini-3.5-flash-lite">Gemini 3.5 Flash-Lite (Recommended • Highest Free Quota)</option><option value="gemini-2.5-flash-lite">Gemini 2.5 Flash-Lite (Legacy Fast)</option><option value="gemini-3.6-flash">Gemini 3.6 Flash (Deeper Styling)</option></select></div>
+            <div style="display:flex;gap:8px;"><button type="button" class="btn-secondary" style="flex:1;" onclick="testGeminiConnection()">Test AI Key</button><button type="button" class="btn-secondary" style="flex:1;" onclick="document.getElementById('profApiKey').value='';saveProfile(true);">Clear Key</button></div>
+            <span id="apiTestStatus" style="font-size:12px;color:var(--muted);"></span>
+          </div>
+        </div>
+
+        <div class="box">
+          <div class="box-hdr"><h2 class="box-title">Tailoring Cut &amp; Fashion Aesthetic</h2><p class="box-sub">Separates garment cut from your personal fashion vibe</p></div>
+          <div class="form-grp" style="margin-bottom:0;"><label>Tailoring &amp; Fit Cut</label><div class="chip-grid" id="genderCutChips"><button type="button" class="pill small active" data-value="">No Preference (Neutral)</button><button type="button" class="pill small" data-value="Womenswear">Womenswear</button><button type="button" class="pill small" data-value="Menswear">Menswear</button><button type="button" class="pill small" data-value="Androgynous">Androgynous</button></div><input type="hidden" id="profGender" value=""></div>
+          <div class="form-grp" style="margin-bottom:0;"><label>Core Aesthetic Taste (Up to 3)</label><div class="chip-grid" id="aestheticChips"><button type="button" class="pill small" data-value="Minimalist">Minimalist</button><button type="button" class="pill small" data-value="Streetwear">Streetwear</button><button type="button" class="pill small" data-value="Classic / Tailored">Classic / Tailored</button><button type="button" class="pill small" data-value="Old Money">Old Money</button><button type="button" class="pill small" data-value="Avant-Garde">Avant-Garde</button><button type="button" class="pill small" data-value="Vintage / Retro">Vintage / Retro</button><button type="button" class="pill small" data-value="Bohemian">Bohemian</button><button type="button" class="pill small" data-value="Ethnic / Fusion">Ethnic / Fusion</button><button type="button" class="pill small" data-value="Athleisure">Athleisure</button></div></div>
+          <div class="form-row">
+            <div class="form-grp" style="margin-bottom:0;"><label for="profAge">Age (Opt.)</label><input type="number" id="profAge" placeholder="e.g. 28" min="1" max="120"></div>
+            <div class="form-grp" style="margin-bottom:0;"><label for="profHeightVal">Height</label><div style="display:flex;gap:6px;align-items:center;"><input type="text" id="profHeightVal" placeholder="e.g. 173"><div class="unit-tabs" id="heightUnitToggle"><button type="button" class="unit-btn active" data-unit="cm" onclick="setHeightUnit('cm')">cm</button><button type="button" class="unit-btn" data-unit="ft-in" onclick="setHeightUnit('ft-in')">ft/in</button></div></div></div>
+          </div>
+          <div><button type="button" class="btn-link" style="min-height:36px;font-size:12px;" onclick="toggleSectionBody('weightCollapseWrap')">+ Optional Weight Input (Show / Hide)</button><div id="weightCollapseWrap" style="display:none;flex-direction:column;margin-top:8px;"><label for="profWeight">Weight (Optional)</label><input type="text" id="profWeight" placeholder="e.g. 64 kg or 140 lbs"></div></div>
+        </div>
+
+        <div class="box">
+          <div class="box-hdr"><h2 class="box-title">Skin Tone &amp; Undertone</h2><p class="box-sub">Guides complementary color harmonies &amp; jewelry contrast</p></div>
+          <div class="form-grp" style="margin-bottom:0;"><label>Select Closest Swatch</label><div class="swatch-grid" id="swatchGrid"><button type="button" class="swatch" data-tone="Porcelain / Fair Cool" style="background:#FCEEE3;"></button><button type="button" class="swatch" data-tone="Fair Warm" style="background:#F6DFC9;"></button><button type="button" class="swatch" data-tone="Light Olive / Neutral" style="background:#EBC6A6;"></button><button type="button" class="swatch" data-tone="Medium Golden Tan" style="background:#D8A87F;"></button><button type="button" class="swatch" data-tone="Caramel / Warm Bronze" style="background:#BE8455;"></button><button type="button" class="swatch" data-tone="Deep Amber" style="background:#8C5632;"></button><button type="button" class="swatch" data-tone="Rich Espresso" style="background:#5B341B;"></button><button type="button" class="swatch" data-tone="Deep Ebony" style="background:#361F12;"></button></div><input type="hidden" id="profSkinTone"><span id="selectedToneLabel" style="font-size:12px;color:var(--accent);font-weight:600;margin-top:8px;display:block;"></span></div>
+          <div class="form-grp" style="margin-bottom:0;"><label>Skin Undertone</label><div class="chip-grid" id="undertoneChips"><button type="button" class="pill small" data-value="Warm / Golden">Warm / Golden</button><button type="button" class="pill small" data-value="Cool / Pink">Cool / Pink</button><button type="button" class="pill small" data-value="Neutral">Neutral</button><button type="button" class="pill small" data-value="Olive">Olive</button><button type="button" class="pill small" data-value="Unsure">Unsure</button></div><input type="hidden" id="profUndertone"></div>
+        </div>
+
+        <div class="box">
+          <div class="box-hdr"><h2 class="box-title">Silhouette &amp; Geometry</h2><p class="box-sub">Guides necklines, rises, hems, and tailoring proportions</p></div>
+          <div class="form-grp" style="margin-bottom:0;"><label>Body Shape</label><div class="chip-grid" id="bodyShapeChips"><button type="button" class="pill shape-pill" data-value="Rectangle"><svg width="16" height="22" viewBox="0 0 24 32" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="6" y="3" width="12" height="26" rx="2"/></svg><span>Rectangle</span></button><button type="button" class="pill shape-pill" data-value="Hourglass"><svg width="16" height="22" viewBox="0 0 24 32" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M5 3h14l-4 13 4 13H5l4-13z"/></svg><span>Hourglass</span></button><button type="button" class="pill shape-pill" data-value="Pear / Triangle"><svg width="16" height="22" viewBox="0 0 24 32" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M8 3h8l4 26H4z"/></svg><span>Pear</span></button><button type="button" class="pill shape-pill" data-value="Inverted Triangle"><svg width="16" height="22" viewBox="0 0 24 32" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M4 3h16l-4 26H8z"/></svg><span>Inv. Triangle</span></button><button type="button" class="pill shape-pill" data-value="Round / Oval"><svg width="16" height="22" viewBox="0 0 24 32" fill="none" stroke="currentColor" stroke-width="1.8"><ellipse cx="12" cy="16" rx="8" ry="13"/></svg><span>Round</span></button><button type="button" class="pill shape-pill" data-value="Athletic"><svg width="16" height="22" viewBox="0 0 24 32" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M5 3h14l-2 13-2 13H9L7 16z"/></svg><span>Athletic</span></button><button type="button" class="pill shape-pill" data-value="Unsure"><span>Unsure / Skip</span></button></div><input type="hidden" id="profBodyShape"></div>
+          <div class="form-grp" style="margin-bottom:0;"><label>Face Shape</label><div class="chip-grid" id="faceShapeChips"><button type="button" class="pill shape-pill" data-value="Oval"><svg width="16" height="20" viewBox="0 0 24 28" fill="none" stroke="currentColor" stroke-width="1.8"><ellipse cx="12" cy="14" rx="7" ry="10"/></svg><span>Oval</span></button><button type="button" class="pill shape-pill" data-value="Round"><svg width="16" height="20" viewBox="0 0 24 28" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="14" r="8"/></svg><span>Round</span></button><button type="button" class="pill shape-pill" data-value="Square"><svg width="16" height="20" viewBox="0 0 24 28" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="5" y="5" width="14" height="18" rx="3"/></svg><span>Square</span></button><button type="button" class="pill shape-pill" data-value="Heart"><svg width="16" height="20" viewBox="0 0 24 28" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M5 10c0-4 14-4 14 0 0 6-7 13-7 13S5 16 5 10z"/></svg><span>Heart</span></button><button type="button" class="pill shape-pill" data-value="Diamond"><svg width="16" height="20" viewBox="0 0 24 28" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M12 4l7 10-7 10-7-10z"/></svg><span>Diamond</span></button><button type="button" class="pill shape-pill" data-value="Oblong"><svg width="16" height="20" viewBox="0 0 24 28" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="7" y="3" width="10" height="22" rx="5"/></svg><span>Oblong</span></button><button type="button" class="pill shape-pill" data-value="Unsure"><span>Unsure / Skip</span></button></div><input type="hidden" id="profFaceShape"></div>
+        </div>
+
+        <div class="box"><div class="box-hdr"><h2 class="box-title">Stylist Notes</h2><p class="box-sub">Fit preferences, materials to avoid, or style goals</p></div><div class="form-grp" style="margin-bottom:0;"><textarea id="profNotes" placeholder="e.g. Prefer relaxed tailoring over tight cuts, avoid pure wool..."></textarea></div></div>
+
+        <div class="toggle-wrap">
+          <div><span style="font-size:13px;font-weight:600;display:block;">Persist Entire Workspace on Device</span><p style="font-size:11px;color:var(--muted);margin-top:2px;">ON: Wardrobe, looks, taste &amp; profile save across refreshes. OFF: Session-only ephemeral mode.</p></div>
+          <label class="switch"><input type="checkbox" id="profSaveToggle" checked onchange="handlePersistenceToggleChange()"><span class="slider"></span></label>
+        </div>
+
+        <div class="box">
+          <div class="box-hdr"><h2 class="box-title">Backup, Sync &amp; Storage Meter</h2><p class="box-sub">IndexedDB media storage + compact .JSON portability (Schema v2)</p></div>
+          <div class="info-banner" style="gap:4px;"><span id="storageUsageText" style="font-weight:600;">Calculating local storage...</span><span id="storageUsageWarn" style="font-size:11px;color:var(--muted);">Photos are auto-compressed.</span></div>
+          <div style="display:flex;flex-direction:column;gap:8px;"><button type="button" class="btn-secondary" onclick="exportBackupData()">Export Backup (.JSON)</button><button type="button" class="btn-secondary" onclick="document.getElementById('importBackupFileInput').click()">Restore Backup from File</button><input type="file" id="importBackupFileInput" accept=".json" style="display:none;" onchange="importBackupData(this)"></div>
+        </div>
+
+        <button type="button" class="btn-primary" onclick="saveProfile()">Save Profile</button>
+
+        <div class="box" style="border-color:rgba(224,113,107,0.45);background:rgba(120,25,35,0.14);">
+          <div class="box-hdr" style="border-color:rgba(224,113,107,0.3);"><h2 class="box-title" style="color:var(--danger);">Danger Zone — Granular Reset</h2><p class="box-sub">Each button confirms with exact counts before erasing.</p></div>
+          <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;"><button type="button" class="btn-danger" id="btnResetClothes" onclick="confirmClearScope('clothes')">Clear Clothes (0)</button><button type="button" class="btn-danger" id="btnResetSaved" onclick="confirmClearScope('saved')">Clear Saved (0)</button><button type="button" class="btn-danger" id="btnResetTaste" onclick="confirmClearScope('taste')">Clear Taste</button><button type="button" class="btn-danger" id="btnResetProfile" onclick="confirmClearScope('profile')">Reset Profile</button></div>
+          <button type="button" class="btn-danger" id="btnResetAll" onclick="confirmClearScope('all')">Reset Everything</button>
+        </div>
+      </div>
+    </div>
+
+    <nav class="bottom-nav">
+      <button type="button" class="nav-btn active" id="tabClothes" onclick="navigateTo('Clothes')"><svg fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" d="M19 11H5m14 0a2 2 0 012 2v6a2 2 0 01-2 2H5a2 2 0 01-2-2v-6a2 2 0 012-2m14 0V9a2 2 0 00-2-2M5 11V9a2 2 0 012-2m0 0V5a2 2 0 012-2h6a2 2 0 012 2v2M7 7h10"/></svg><span>Clothes</span></button>
+      <button type="button" class="nav-btn" id="tabOutfits" onclick="navigateTo('Outfits')"><svg fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" d="M9.813 15.904L9 18.75l-.813-2.846a4.5 4.5 0 00-3.09-3.09L2.25 12l2.846-.813a4.5 4.5 0 003.09-3.09L9 5.25l.813 2.846a4.5 4.5 0 003.09 3.09L15.75 12l-2.846.813a4.5 4.5 0 00-3.09 3.09z"/></svg><span>Outfits</span></button>
+      <button type="button" class="nav-btn" id="tabSaved" onclick="navigateTo('Saved')"><svg fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" d="M17.593 3.322c1.1.128 1.907 1.077 1.907 2.185V21L12 17.25 4.5 21V5.507c0-1.108.806-2.057 1.907-2.185a48.507 48.507 0 0111.186 0z"/></svg><span>Saved</span></button>
+      <button type="button" class="nav-btn" id="tabProfile" onclick="navigateTo('Profile')"><svg fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" d="M15.75 6a3.75 3.75 0 11-7.5 0 3.75 3.75 0 017.5 0zM4.501 20.118a7.5 7.5 0 0114.998 0A17.933 17.933 0 0112 21.75c-2.676 0-5.216-.584-7.499-1.632z"/></svg><span>Profile</span></button>
+    </nav>
+  </div>
+
+  <!-- MODAL: ADD / VIEW / EDIT GARMENT -->
+  <div class="modal-bg" id="itemModal" onclick="if(event.target.id==='itemModal') attemptCloseModal();">
+    <div class="sheet">
+      <div class="sheet-hdr"><h2 id="modalTitle" style="font-family:var(--serif);font-size:22px;">New Garment</h2><button type="button" class="icon-btn" onclick="attemptCloseModal()" style="font-size:28px;">&times;</button></div>
+      <div class="sheet-scroll">
+        <form id="itemForm" onsubmit="handleFormSubmit(event)" oninput="modalDirty=true;" onchange="modalDirty=true;">
+          <input type="hidden" id="itemId"><input type="hidden" id="itemPhotoData">
+          <div class="form-grp">
+            <label>Garment Photo (Optional)</label>
+            <div class="upload-zone" onclick="document.getElementById('photoFileInput').click()"><span style="font-size:12px;font-weight:600;">Tap to snap photo or select from library</span><span style="font-size:11px;color:var(--muted);">Auto-compressed • stored in IndexedDB</span></div>
+            <input type="file" id="photoFileInput" accept="image/*" style="display:none;" onchange="handlePhotoUpload(this)">
+            <div class="preview-box" id="photoPreviewWrap"><img id="photoPreviewImg" class="preview-img" src="" alt="Preview"><button type="button" class="btn-rm-photo" onclick="removePhoto()">&times;</button></div>
+            <div style="display:flex;flex-direction:column;gap:4px;margin-top:6px;"><button type="button" id="btnAiDetect" class="btn-detect" disabled onclick="autoDetectAttributesFromPhoto()">Auto-Detect with AI</button><span id="aiDetectHint" style="font-size:11px;color:var(--muted);">Upload a garment photo above to enable AI auto-fill.</span><div id="aiDetectLoader" style="display:none;align-items:center;gap:8px;font-size:12px;color:var(--accent);margin-top:4px;"><span class="spin"></span><span>Analyzing material, color &amp; details...</span></div></div>
+          </div>
+
+          <div class="form-row">
+            <div class="form-grp"><label for="itemCategory">Wardrobe Section</label><select id="itemCategory" required onchange="updateCategorySpecificFields()"><option value="Tops">Tops</option><option value="Bottoms">Bottoms</option><option value="One-Pieces / Suits">One-Pieces / Suits</option><option value="Outerwear">Outerwear</option><option value="Footwear">Footwear</option><option value="Accessories">Accessories</option></select></div>
+            <div class="form-grp"><label for="itemSubType">Sub-type (Opt.)</label><input type="text" id="itemSubType" list="subTypeSuggestions" placeholder="e.g. Tee, Jeans, Chain"><datalist id="subTypeSuggestions"><option value="Tee"><option value="Shirt"><option value="Blouse"><option value="Jeans"><option value="Trousers"><option value="Skirt"><option value="Dress"><option value="Jumpsuit"><option value="Co-ord Set"><option value="Ethnic Set"><option value="Suit"><option value="Blazer"><option value="Coat"><option value="Loafers"><option value="Sneakers"><option value="Heels"><option value="Boots"><option value="Chain / Necklace"><option value="Bag"><option value="Belt"><option value="Earrings"><option value="Watch"><option value="Scarf"><option value="Sunglasses"></datalist></div>
+          </div>
+
+          <div class="form-grp"><label for="itemName">Item Name</label><input type="text" id="itemName" placeholder="e.g. Oversized Graphic Tee, Silver Chain" required></div>
+          <div class="form-row">
+            <div class="form-grp"><label for="itemColor">Primary Color / Finish</label><input type="text" id="itemColor" placeholder="e.g. Black, Silver" required></div>
+            <div class="form-grp"><label for="itemAccentColor">Secondary Color (Opt.)</label><input type="text" id="itemAccentColor" placeholder="e.g. Cream embroidery"></div>
+          </div>
+          <div class="form-row">
+            <div class="form-grp"><label for="itemFabric" id="itemMaterialLabel">Material / Fabric</label><input type="text" id="itemFabric" placeholder="e.g. Cotton, Sterling Silver" required></div>
+            <div class="form-grp"><label for="itemPattern" id="itemPatternLabel">Pattern / Motif</label><input type="text" id="itemPattern" placeholder="e.g. Solid, Cream embroidery" required></div>
+          </div>
+
+          <div class="form-grp">
+            <label for="itemFit">Fit / Proportions (Tap a preset or type your own)</label>
+            <input type="text" id="itemFit" placeholder="e.g. Relaxed boxy, Slim, Mid-chest drop" required oninput="syncFitChips()">
+            <div class="chip-grid" id="fitQuickChips"></div>
+          </div>
+
+          <div class="form-grp">
+            <label for="itemCut" id="itemCutLabel">Cut, Length &amp; Specific Details</label>
+            <input type="text" id="itemCut" placeholder="e.g. V-Neck, High-Rise Ankle-Length, Pendant" oninput="syncCutChips()">
+            <div class="chip-grid" id="cutQuickChips"></div>
+          </div>
+
+          <div class="form-grp"><label>Formality</label><div class="chip-grid" id="formalityChips"><button type="button" class="pill small" data-val="Lounge/Gym">Lounge/Gym</button><button type="button" class="pill small" data-val="Casual">Casual</button><button type="button" class="pill small active" data-val="Smart-Casual">Smart-Casual</button><button type="button" class="pill small" data-val="Formal/Festive">Formal/Festive</button></div><input type="hidden" id="itemFormality" value="Smart-Casual"></div>
+          <div class="form-grp"><label>Season / Weight</label><div class="chip-grid" id="seasonChips"><button type="button" class="pill small" data-val="Lightweight/Hot">Lightweight/Hot</button><button type="button" class="pill small active" data-val="All-Season">All-Season</button><button type="button" class="pill small" data-val="Warm/Layering">Warm/Layering</button></div><input type="hidden" id="itemSeason" value="All-Season"></div>
+          <div class="form-grp"><label for="itemNote">Specific Details &amp; Stylist Notes (Opt.)</label><textarea id="itemNote" placeholder="e.g. Features a Deathly Hallows sign pendant; cream embroidery on chest; roll cuff once."></textarea></div>
+          <label class="check-row"><input type="checkbox" id="itemInLaundry"> <span>Currently in laundry / unavailable</span></label>
+        </form>
+      </div>
+      <div class="sheet-footer"><button type="button" class="btn-secondary" id="btnDuplicateInModal" style="display:none;" onclick="duplicateFromModal()">Duplicate</button><button type="submit" form="itemForm" class="btn-primary" id="modalSubmitBtn" style="flex:1;">Add Garment</button></div>
+    </div>
+  </div>
+
+  <!-- DIALOG MODAL -->
+  <div class="modal-bg" id="appDialogModal" style="align-items:center;" onclick="if(event.target.id==='appDialogModal') closeAppDialog();">
+    <div class="dialog-box"><h3 id="dialogTitle" style="font-family:var(--serif);font-size:22px;">Confirm</h3><p id="dialogMessage" style="font-size:13px;color:var(--text-soft);line-height:1.5;"></p><div id="dialogButtons" style="display:flex;flex-direction:column;gap:8px;"></div></div>
+  </div>
+
+  <div class="toast" id="toastMessage"><span id="toastText">Action completed</span><button type="button" class="btn-undo" id="btnToastUndo" style="display:none;" onclick="triggerUndoAction()">UNDO</button></div>
+
+  <script>
+    const SCHEMA_VERSION=2, DEFAULT_MODEL='gemini-3.5-flash-lite';
+    const KEY_CLOTHES='envogue_digital_wardrobe', KEY_SAVED='envogue_saved_lookbook', KEY_PROF='envogue_client_profile', KEY_TASTE='stylePreferencesMemory', KEY_API='envogue_user_gemini_key', KEY_BATCHES='envogue_recent_batches', KEY_PERSIST='envogue_persist_flag';
+    const LEGACY_KEYS=[['stylesage_digital_wardrobe',KEY_CLOTHES],['stylesage_saved_lookbook',KEY_SAVED],['stylesage_client_profile',KEY_PROF]];
+    const SECTIONS=['Tops','Bottoms','One-Pieces / Suits','Outerwear','Footwear','Accessories'];
+    const DISLIKE_REASONS=['Clashing colors','Wrong formality','Bad silhouette/fit',"Don't pair these items"];
+    const FIT_PRESETS=['Slim','Regular','Loose','Oversized','Tailored','Boxy'];
+
+    const CAT_FIELD_META={
+      'Tops':{matLabel:'Material / Fabric',matPh:'e.g. 100% Cotton, Silk, Linen',patLabel:'Pattern / Embroidery',patPh:'e.g. Solid, Cream chest embroidery, Striped',cutLabel:'Neckline, Sleeve & Length',cutPh:'e.g. V-Neck, Short Sleeve, Cropped',fitPh:'e.g. Boxy oversized, Slim, Regular',cuts:['V-Neck','Crew Neck','Collared','Mock Neck','Short Sleeve','Long Sleeve','Cropped','Tunic']},
+      'Bottoms':{matLabel:'Material / Fabric',matPh:'e.g. Raw Denim, Tropical Wool, Linen',patLabel:'Pattern / Wash',patPh:'e.g. Solid, Pinstripe, Vintage wash',cutLabel:'Rise, Leg Cut & Ankle Length',cutPh:'e.g. High-Rise, Wide-Leg, Ankle-Length',fitPh:'e.g. Relaxed straight, Slim, Baggy',cuts:['High-Rise','Mid-Rise','Low-Rise','Wide-Leg','Straight','Tapered','Ankle-Length','Full-Length']},
+      'One-Pieces / Suits':{matLabel:'Material / Fabric',matPh:'e.g. Satin, Crepe, Cotton, Velvet',patLabel:'Pattern / Detail',patPh:'e.g. Solid, Floral, Embroidered',cutLabel:'Neckline, Waist & Hem Length',cutPh:'e.g. V-Neck, Belted Waist, Midi',fitPh:'e.g. Bias-cut drape, Tailored, Loose',cuts:['V-Neck','Square Neck','Wrap','Tailored Suit','Mini','Midi','Maxi','Ankle-Length']},
+      'Outerwear':{matLabel:'Material / Fabric',matPh:'e.g. Wool-Cashmere, Leather, Denim',patLabel:'Pattern / Texture',patPh:'e.g. Solid, Herringbone, Plaid',cutLabel:'Lapel, Closure & Length',cutPh:'e.g. Notched Lapel, Double-Breasted, Longline',fitPh:'e.g. Structured regular, Oversized slouchy',cuts:['Notched Lapel','Single-Breasted','Double-Breasted','Zip-Up','Cropped','Hip-Length','Longline']},
+      'Footwear':{matLabel:'Material',matPh:'e.g. Boxcalf Leather, Suede, Canvas, Rubber',patLabel:'Finish / Detail',patPh:'e.g. Smooth, Pebbled, Contrast stitching',cutLabel:'Toe Shape, Heel & Shaft Height',cutPh:'e.g. Almond Toe, Block Heel, Ankle-High',fitPh:'e.g. Sleek narrow, Chunky lug, Standard',cuts:['Almond Toe','Pointed Toe','Square Toe','Round Toe','Flat','Block Heel','Low-Top','Ankle-High']},
+      'Accessories':{matLabel:'Material',matPh:'e.g. Sterling Silver, Gold Brass, Pebbled Leather',patLabel:'Motif / Pendant / Pattern',patPh:'e.g. Deathly Hallows sign pendant, Engraved',cutLabel:'Style, Chain / Strap & Size',cutPh:'e.g. 18" Chain, Pendant Drop, Crossbody Strap',fitPh:'e.g. Collarbone drop, Mid-chest length, Compact',cuts:['Pendant','Delicate Chain','Chunky Link','Crossbody','Shoulder Strap','Statement','Buckle']}
+    };
+
+    const COLOR_MAP={
+      'burnt orange':'#CC5500','dusty rose':'#C08081','royal blue':'#284B9B','powder blue':'#B0C4DE','baby blue':'#89CFF0','sky blue':'#7EC8E3','navy blue':'#1B263B','light blue':'#87CEEB','dark blue':'#182B49','off white':'#FAF6EC','off-white':'#FAF6EC','forest green':'#1E4D2B','olive green':'#556B2F','mint green':'#98D8AA','sage green':'#8FA38A','emerald green':'#1D5E46','dark grey':'#4A4D52','dark gray':'#4A4D52','light grey':'#C8CACD','light gray':'#C8CACD','hot pink':'#FF69B4','rose gold':'#B76E79',
+      'ivory':'#F8F5EC','white':'#FFFFFF','black':'#1E1B18','espresso':'#3B2F2F','camel':'#C19A6B','cream':'#FFFDD0','champagne':'#EBD7B2','ecru':'#EAE0C8','oatmeal':'#DCD0B8','sand':'#D6C29F','taupe':'#8B7D70','khaki':'#B8A88A','tan':'#D2B48C','caramel':'#B87333','cognac':'#9A463D','chocolate':'#4A2C2A','mocha':'#6F4E37','mahogany':'#4E1609','charcoal':'#36393F','slate':'#5A6470','pewter':'#787D84','gunmetal':'#4B5056','ash':'#B2B5B8','pearl':'#F3EFE6','stone':'#A6A198',
+      'navy':'#1B263B','indigo':'#2B3E63','cobalt':'#2046A8','sapphire':'#1C3D8F','denim':'#3B5B8C','midnight':'#161D36','blue':'#2E5A88','teal':'#1F6E75','turquoise':'#30B3B8','aqua':'#4DC4C4','cyan':'#39A7B8',
+      'grey':'#8A8D91','gray':'#8A8D91','beige':'#E8DCB8','olive':'#556B2F','brown':'#5C4033','emerald':'#1D5E46','sage':'#8FA38A','mint':'#8FD4A9','pistachio':'#A8C686','forest':'#1F4E2E','hunter':'#284A32','lime':'#8BBF3F','green':'#2E6F40',
+      'burgundy':'#6E1D2A','maroon':'#691822','wine':'#631C2D','oxblood':'#54161D','crimson':'#9E1B32','cherry':'#9B1B30','scarlet':'#B8252A','red':'#9E2A2B','rust':'#9E472A','terracotta':'#B85337','brick':'#8C3B2B',
+      'blush':'#E8B4B8','rose':'#C97A83','mauve':'#9E728A','pink':'#DE8A9C','coral':'#E06D5E','salmon':'#E68473','peach':'#F2B89B','apricot':'#EEAA7B','orange':'#D96B27','amber':'#C87A28',
+      'mustard':'#C7982A','ochre':'#B88428','yellow':'#E2B93B','butter':'#F3DF94','lemon':'#EBCD4D','gold':'#C9A25E','bronze':'#9C6B3B','copper':'#B86A42','silver':'#C0C5CE','platinum':'#D5D8DF',
+      'plum':'#5E2C54','aubergine':'#47203F','purple':'#6D3BE0','violet':'#7B4AE2','lavender':'#A992D9','lilac':'#C2AEE5','periwinkle':'#7D88C9','berry':'#7D2948','magenta':'#A9266A','fuchsia':'#B8287C','statement':'#6D3BE0'
+    };
+    const COLOR_KEYS_SORTED=Object.keys(COLOR_MAP).sort((a,b)=>b.length-a.length);
+
+    let undoHistoryStack=[], toastTimeout=null, selectedGarmentIds=new Set(), modalDirty=false, lockedAnchorIds=new Set();
+    let savedOutfits=[], currentGeneratedOutfits=[], recentBatches=[], activeFilterTag='All', activeWardrobeCategory='All', items=[], loaderInterval=null;
+    let tasteMemory={ likedCombos:[], dislikedCombos:[], avoidedPairs:[], dislikedPieces:[], likedColors:[], preferredSilhouettes:[], customFeedbackNotes:[] };
+    let profile={ gender:'', age:'', height:'', heightUnit:'cm', weight:'', aesthetics:[], skinTone:'', undertone:'', bodyShape:'', faceShape:'', notes:'', saveOnDevice:true, model:DEFAULT_MODEL };
+
+    const SAMPLE_CAPSULE=[
+      {id:'cap_1',category:'Tops',subType:'Shirt',name:'Crisp Poplin Button-Down',color:'Ivory',accentColor:'',fabric:'Organic Cotton',fit:'Oversized',pattern:'Solid',formality:'Smart-Casual',season:'All-Season',cut:'Collared, Long Sleeve',note:'Half-tuck with structured cuffs.',photo:'',inLaundry:false},
+      {id:'cap_2',category:'Tops',subType:'Tee',name:'Heavyweight Ribbed Knit Top',color:'Black',accentColor:'Cream',fabric:'Mercerized Cotton',fit:'Slim',pattern:'Cream chest embroidery',formality:'Casual',season:'All-Season',cut:'Mock Neck, Short Sleeve',note:'Subtle cream embroidery detail on chest.',photo:'',inLaundry:false},
+      {id:'cap_3',category:'Tops',subType:'Blouse',name:'Draped Satin Cowl Blouse',color:'Champagne',accentColor:'',fabric:'Silk Blend',fit:'Regular',pattern:'Solid',formality:'Formal/Festive',season:'Lightweight/Hot',cut:'Cowl Neck, Sleeveless',note:'Fluid evening movement.',photo:'',inLaundry:false},
+      {id:'cap_4',category:'Bottoms',subType:'Trousers',name:'Pleated High-Rise Trousers',color:'Espresso',accentColor:'',fabric:'Tropical Wool',fit:'Loose',pattern:'Solid',formality:'Smart-Casual',season:'All-Season',cut:'High-Rise, Wide-Leg, Full-Length',note:'Clean vertical elongation.',photo:'',inLaundry:false},
+      {id:'cap_5',category:'Bottoms',subType:'Jeans',name:'Straight Selvedge Denim',color:'Indigo',accentColor:'',fabric:'Raw Denim',fit:'Regular',pattern:'Solid',formality:'Casual',season:'All-Season',cut:'Mid-Rise, Straight, Ankle-Length',note:'Roll cuff once for loafers.',photo:'',inLaundry:false},
+      {id:'cap_6',category:'One-Pieces / Suits',subType:'Dress',name:'Bias-Cut Slip Midi Dress',color:'Emerald',accentColor:'',fabric:'Satin',fit:'Regular',pattern:'Solid',formality:'Formal/Festive',season:'Lightweight/Hot',cut:'V-Neck, Midi',note:'Effortless evening hero piece.',photo:'',inLaundry:false},
+      {id:'cap_7',category:'Outerwear',subType:'Coat',name:'Double-Breasted Wool Overcoat',color:'Camel',accentColor:'',fabric:'Cashmere Blend',fit:'Regular',pattern:'Solid',formality:'Smart-Casual',season:'Warm/Layering',cut:'Notched Lapel, Double-Breasted, Longline',note:'Drape over shoulders for nights out.',photo:'',inLaundry:false},
+      {id:'cap_8',category:'Footwear',subType:'Loafers',name:'Boxcalf Penny Loafers',color:'Black',accentColor:'',fabric:'Boxcalf Leather',fit:'Regular',pattern:'Smooth finish',formality:'Smart-Casual',season:'All-Season',cut:'Almond Toe, Flat',note:'Polished anchor footwear.',photo:'',inLaundry:false},
+      {id:'cap_9',category:'Accessories',subType:'Bag',name:'Structured Leather Crossbody',color:'Burgundy',accentColor:'Gold',fabric:'Pebbled Leather',fit:'Compact',pattern:'Solid',formality:'Smart-Casual',season:'All-Season',cut:'Crossbody Strap',note:'Adds rich oxblood accent.',photo:'',inLaundry:false},
+      {id:'cap_10',category:'Accessories',subType:'Jewelry',name:'Sculptural Gold Hoop Earrings',color:'Gold',accentColor:'',fabric:'Brushed Brass',fit:'Mid-size drop',pattern:'Textured finish',formality:'Formal/Festive',season:'All-Season',cut:'Statement Drop',note:'Illuminates warm undertones.',photo:'',inLaundry:false}
+    ];
+
+    const OCCASION_MATRIX={
+      'Work':{titles:["Corporate Precision","Executive Ease","Modern Office Drape","Boardroom Monolith","Sharp Tailored Cadence"],tucks:["Execute a crisp front tuck with fastened cuffs.","Keep neckline structured; align trouser break cleanly.","Full high-waist tuck under sharp lapels.","Wear outer layer fitted with clean vertical lines.","Balance fluid textures with grounded footwear."],avoids:["Avoid slouchy hems in boardrooms.","Avoid loud contrast belts.","Avoid rumpled collars.","Avoid distracting novelty pieces.","Avoid sheer daytime layering."],why:"Projects quiet executive authority and clean visual focus for workdays.",scene:{perspective:"full-length standing studio portrait",lighting:"crisp morning office daylight",surface:"warm neutral studio wall",finish:"sharp pressed creases"}},
+      'Casual':{titles:["Weekend Market Slouch","Off-Duty Editorial","Relaxed Urban Stride","Low-Key Minimal","Effortless Cadence"],tucks:["Leave top untucked with sleeves rolled twice.","Relaxed off-center French tuck.","Wear outerwear open for movement.","Roll hems lightly to frame footwear.","Keep collar relaxed."],avoids:["Avoid stiff corporate buttoning.","Avoid formal dress shoes.","Avoid rigid heavy belts.","Avoid over-ironed stiffness.","Avoid bulky formal layers."],why:"Maximizes breathable comfort and nonchalant ease for daily errands and strolls.",scene:{perspective:"full-body street-style portrait",lighting:"warm diffused daylight",surface:"textured oatmeal backdrop",finish:"relaxed kinetic drape"}},
+      'Day Date':{titles:["Sunlit Gallery Ease","Afternoon Terrace","Soft Daylight Polish","Botanical Stroll","Warm Minimalist"],tucks:["Soft front half-tuck with sleeves pushed up.","Keep collar lightly open.","Carry bag crossbody for strolling.","Drape outer layer casually.","Anchor fluid textures with comfortable shoes."],avoids:["Avoid stiff office attire.","Avoid uncomfortable heels.","Avoid dark clubbing layers in daylight.","Avoid oversized commuter bags.","Avoid heavy nocturnal metals."],why:"Strikes an inviting, sunlit balance between effortless charm and thoughtful curation.",scene:{perspective:"full-length sunlit portrait",lighting:"soft golden afternoon light",surface:"warm limestone setting",finish:"airy sunlit drape"}},
+      'Night Out':{titles:["Candlelit Tailoring","Intimate Minimalist","Dusk Sophistication","Sensory Evening Drape","Midnight Romance"],tucks:["Leave collar open; push sleeves to show wrists.","Drape outerwear cape-style over shoulders.","Sharp asymmetrical front tuck.","Keep footwear sleek under warm light.","Let fluid pieces skim cleanly."],avoids:["Avoid rigid office tucks.","Avoid bulky daytime totes.","Avoid high-buttoned stiff collars.","Avoid scuffed casual sneakers.","Avoid drab office greys."],why:"Balances tactile warmth and sharp evening allure under low ambient light.",scene:{perspective:"three-quarter evening portrait",lighting:"moody candlelight glow",surface:"dark charcoal studio alcove",finish:"fluid evening elegance"}},
+      'Wedding Guest':{titles:["Ceremonial Polish","Celebratory Monolith","Refined Guest Tailoring","Festal Elegance","Statuesque Grace"],tucks:["Full tailored tuck front and back.","Align hems cleanly over formal shoes.","Keep lapels neat and symmetrical.","Pair celebratory accessories with restraint.","Ensure breathable poise."],avoids:["Avoid bridal white or loungewear.","Avoid scuffed everyday slip-ons.","Avoid loud novelty props.","Avoid unpressed seams.","Avoid oversized bags."],why:"Honors the celebration with dignified, photogenic symmetry and respectful polish.",scene:{perspective:"upright couture standing portrait",lighting:"golden-hour studio light",surface:"warm cream backdrop",finish:"impeccable tailored posture"}},
+      'Evening Party':{titles:["After-Dark Statement","Midnight Silhouette","Cocktail Hour Sharpness","Nocturnal Minimal","High-Glamour Drape"],tucks:["Sculpt waist cleanly; highlight contrasting textures.","Drape outerwear open for movement.","Highlight metallic accents.","Keep silhouette sharp.","Prioritize secure footwear for dancing."],avoids:["Avoid flat office looks.","Avoid stiff buttoning.","Avoid bulky backpacks.","Avoid pinching shoes.","Avoid dull low-contrast pairings."],why:"Commands attention under nocturnal spotlighting with confident silhouette lines.",scene:{perspective:"dynamic standing fashion portrait",lighting:"dramatic cocktail rim lighting",surface:"deep shadow studio backdrop",finish:"sharp sculpted drape"}},
+      'Travel':{titles:["Transcontinental Transit","Jet-Set Modular","Terminal Fluidity","Voyager Silhouette","In-Flight Ease"],tucks:["Layer breathable base under removable outerwear.","Leave waistlines unconstricted.","Choose slip-on friendly shoes.","Keep essentials in structured bag.","Favor wrinkle-resilient materials."],avoids:["Avoid tight waistbands on flights.","Avoid complex lace-up boots.","Avoid high-wrinkle silks without layers.","Avoid snag-prone hardware.","Avoid tight armholes."],why:"Prioritizes effortless mobility, wrinkle resistance, and thermal layering on the move.",scene:{perspective:"full-body traveler portrait",lighting:"airy bright terminal daylight",surface:"minimal architectural backdrop",finish:"modular effortless layers"}},
+      'Festive':{titles:["Vibrant Grandeur","Joyful Cadence","Celebratory Modernity","Festal Radiance","Heritage Chic"],tucks:["Highlight rich tones with balanced neutrals.","Let outer layers frame statement textures.","Pair luminous jewelry with warm hues.","Keep hems clean for mingling.","Celebrate sheen and drape."],avoids:["Avoid somber clinical tones.","Avoid fragile trailing hems.","Avoid gym loungewear.","Avoid stiff uncomfortable cuts.","Avoid clashing metals."],why:"Infuses celebratory radiance, rich color harmony, and joyful presence into festive gatherings.",scene:{perspective:"full-length festive portrait",lighting:"warm golden lantern light",surface:"terracotta studio backdrop",finish:"rich expressive folds"}}
+    };
+
+    const EnVogueDB={
+      db:null,
+      open(){return new Promise(res=>{if(!('indexedDB'in window))return res(null);try{const r=indexedDB.open('envogue_db',1);r.onupgradeneeded=e=>{const d=e.target.result;if(!d.objectStoreNames.contains('kv'))d.createObjectStore('kv');};r.onsuccess=e=>{this.db=e.target.result;res(this.db);};r.onerror=()=>res(null);}catch(e){res(null);}});},
+      get(k){return new Promise(res=>{if(!this.db){try{const v=localStorage.getItem(k);return res(v?JSON.parse(v):null);}catch(e){return res(null);}}try{const r=this.db.transaction('kv','readonly').objectStore('kv').get(k);r.onsuccess=()=>res(r.result!==undefined?r.result:null);r.onerror=()=>res(null);}catch(e){res(null);}});},
+      set(k,v){return new Promise(res=>{if(!this.db){try{localStorage.setItem(k,JSON.stringify(v));res(true);}catch(e){res(false);}return;}try{const tx=this.db.transaction('kv','readwrite');tx.objectStore('kv').put(v,k);tx.oncomplete=()=>res(true);tx.onerror=()=>res(false);}catch(e){res(false);}});},
+      del(k){return new Promise(res=>{try{localStorage.removeItem(k);}catch(e){}if(!this.db)return res(true);try{const tx=this.db.transaction('kv','readwrite');tx.objectStore('kv').delete(k);tx.oncomplete=()=>res(true);tx.onerror=()=>res(false);}catch(e){res(false);}});}
+    };
+
+    const isSessionOnly=()=>profile.saveOnDevice===false;
+    async function persistStoreSet(k,v,light=false){
+      if(isSessionOnly()){try{sessionStorage.setItem(k,JSON.stringify(v));}catch(e){}return true;}
+      if(light){try{localStorage.setItem(k,JSON.stringify(v));return true;}catch(e){}}
+      return await EnVogueDB.set(k,v);
+    }
+    async function persistStoreGet(k,light=false){
+      if(isSessionOnly()){try{const s=sessionStorage.getItem(k);if(s!==null)return JSON.parse(s);}catch(e){}}
+      if(light){try{const l=localStorage.getItem(k)||sessionStorage.getItem(k);if(l!==null)return JSON.parse(l);}catch(e){}}
+      const idbVal=await EnVogueDB.get(k);if(idbVal!==null)return idbVal;
+      try{const ls=localStorage.getItem(k);return ls?JSON.parse(ls):null;}catch(e){return null;}
+    }
+
+    const uid=()=>String(Date.now())+'_'+Math.random().toString(36).slice(2,6);
+    const safeId=v=>String(v||uid()).replace(/[^a-zA-Z0-9_-]/g,'_');
+    const escapeHtml=s=>!s?'':String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;').replace(/'/g,'&#039;');
+    const normalizeOccasionName=o=>o==='Casual Day'?'Casual':(o==='Date Night'?'Night Out':(o||''));
+    const getSingularCategory=c=>({'Tops':'Top','Bottoms':'Bottom','One-Pieces / Suits':'One-Piece / Suit','Outerwear':'Outerwear','Footwear':'Footwear','Accessories':'Accessory'}[c]||c);
+
+    function normalizeItem(it){
+      if(!it||typeof it!=='object')return null;
+      const c={...it,id:safeId(it.id)};
+      if(c.category==='Dresses & Sets'){c.category='One-Pieces / Suits';c.subType=c.subType||'Dress';}
+      else if(c.category==='Bags'){c.category='Accessories';c.subType=c.subType||'Bag';}
+      if(c.formality==='Work / Tailored')c.formality='Smart-Casual';
+      else if(c.formality==='Evening / Festive'||c.formality==='Formal')c.formality='Formal/Festive';
+      else if(c.formality==='Active / Lounge')c.formality='Lounge/Gym';
+      if(c.season==='Light / Warm Weather')c.season='Lightweight/Hot';
+      else if(c.season==='Heavy / Cold Weather')c.season='Warm/Layering';
+      else if(c.season==='Midweight')c.season='All-Season';
+      c.inLaundry=!!c.inLaundry;return c;
+    }
+
+    function stripRawIdTokens(s){
+      return String(s||'').replace(/\[?\bID:\s*[a-zA-Z0-9_-]+\]?/gi,'').replace(/\b\d{10,}_[a-z0-9]{3,6}\b/gi,'').replace(/\s+/g,' ').trim();
+    }
+    function isPlaceholderVal(v,placeholders){
+      const low=String(v||'').trim().toLowerCase();
+      return !low||placeholders.includes(low);
+    }
+    function sanitizeDetailVal(val){
+      const cleaned=stripRawIdTokens(val);
+      if(!cleaned)return'';
+      const invalidExact=/^(none|n\/a|na|not\s*sure|not\s*applicable|nil|null|nothing|unspecified|unknown|no\s*(?:neckline|collar|pattern|motif|detail|details|cut|rise|sleeve|sleeves|accent|fit|color)|-+)$/i;
+      const invalidPhrase=/\b(?:dosent|doesn'?t|do\s*not|does\s*not)\s+have\b|\bnot\s+applicable\b|\bno\s+(?:neckline|collar)\b/i;
+      const clauses=cleaned.split(/[;,]+/).map(c=>c.trim()).filter(c=>c&&!invalidExact.test(c)&&!invalidPhrase.test(c));
+      return clauses.join(', ');
+    }
+
+    function inferColorFromText(txt){
+      const low=(txt||'').toLowerCase();
+      for(const k of COLOR_KEYS_SORTED){
+        if(new RegExp(`\\b${k.replace(/[-/]/g,'[-\\s]')}\\b`).test(low))return k.replace(/\b\w/g,ch=>ch.toUpperCase());
+      }
+      return'';
+    }
+    function getColorCode(name){
+      const raw=(name||'').trim();
+      if(/^#([0-9a-f]{3}|[0-9a-f]{6})$/i.test(raw))return raw.length===4?'#'+raw[1]+raw[1]+raw[2]+raw[2]+raw[3]+raw[3]:raw;
+      const low=raw.toLowerCase();
+      for(const k of COLOR_KEYS_SORTED){if(low.includes(k))return COLOR_MAP[k];}
+      try{
+        const s=new Option().style;
+        for(const tok of [low,...low.split(/[\s,+/]+/)]){
+          if(!tok||tok==='tone'||tok==='neutral'||tok==='statement')continue;
+          s.color='';s.color=tok;
+          if(s.color){const ctx=document.createElement('canvas').getContext('2d');ctx.fillStyle=tok;if(/^#[0-9a-f]{6}$/i.test(ctx.fillStyle))return ctx.fillStyle;}
+        }
+      }catch(e){}
+      if(low&&low!=='tone'&&low!=='color'){
+        let hash=0;for(let i=0;i<low.length;i++)hash=(hash*31+low.charCodeAt(i))>>>0;
+        const palette=['#6E5A78','#56706A','#876B54','#4B5D7A','#7D5C5C','#6B7356'];
+        return palette[hash%palette.length];
+      }
+      return'#786E65';
+    }
+    function getChipTextStyle(hex){
+      const h=String(hex).replace('#','');if(h.length!==6)return'color:#FFF;';
+      const[r,g,b]=[0,2,4].map(i=>parseInt(h.substr(i,2),16)/255).map(c=>c<=0.03928?c/12.92:Math.pow((c+0.055)/1.055,2.4));
+      return(0.2126*r+0.7152*g+0.0722*b)>0.18?'color:#14101C;text-shadow:none;':'color:#FFF;';
+    }
+
+    function findWardrobeItem(ref){
+      const raw=String(ref||'').trim();if(!raw)return null;
+      const directId=items.find(it=>it.id===raw);if(directId)return directId;
+      const idMatch=raw.match(/\[?\bID:\s*([a-zA-Z0-9_-]+)\]?/i);
+      if(idMatch){const byId=items.find(it=>it.id===idMatch[1]);if(byId)return byId;}
+      const bareIdMatch=raw.match(/\b(\d{10,}_[a-z0-9]{3,6})\b/i);
+      if(bareIdMatch){const byBare=items.find(it=>it.id===bareIdMatch[1]);if(byBare)return byBare;}
+      const cleanRaw=stripRawIdTokens(raw);if(!cleanRaw)return null;
+      const low=cleanRaw.toLowerCase();
+      const exact=items.find(it=>it.name.toLowerCase()===low);if(exact)return exact;
+      const norm=s=>s.toLowerCase().replace(/\[[^\]]*\]/g,'').replace(/\([^)]*\)/g,'').replace(/[^a-z0-9\s]/g,' ').replace(/\s+/g,' ').trim();
+      const nRaw=norm(cleanRaw);if(!nRaw)return null;
+      const normMatch=items.find(it=>norm(it.name)===nRaw);if(normMatch)return normMatch;
+      const subMatches=items.filter(it=>{const ni=norm(it.name);return ni.length>=3&&(nRaw.includes(ni)||ni.includes(nRaw));}).sort((a,b)=>b.name.length-a.name.length);
+      if(subMatches.length)return subMatches[0];
+      const rawWords=new Set(nRaw.split(' ').filter(w=>w.length>=3));
+      let best=null,bestScore=0;
+      items.forEach(it=>{
+        const iw=norm(it.name).split(' ').filter(w=>w.length>=3);if(!iw.length)return;
+        const hits=iw.filter(w=>rawWords.has(w)).length;
+        if(hits/iw.length>=0.5&&hits>bestScore){bestScore=hits;best=it;}
+      });
+      return best;
+    }
+
+    function resolveGarmentObject(entry){
+      if(!entry)return null;
+      if(typeof entry==='string'){
+        const found=findWardrobeItem(entry);
+        if(found)return{...found};
+        const clean=stripRawIdTokens(entry);
+        return clean?{id:uid(),name:clean,color:inferColorFromText(clean),fabric:''}:null;
+      }
+      if(entry.isCustomAnchor)return{...entry,name:stripRawIdTokens(entry.name)||entry.name};
+      let live=entry.id?items.find(it=>it.id===entry.id):null;
+      if(!live&&entry.name)live=findWardrobeItem(entry.name);
+      if(live)return{...live,isAnchor:!!entry.isAnchor,_swapTurn:entry._swapTurn||0};
+      const cleanName=stripRawIdTokens(entry.name||'');
+      if(!cleanName)return null;
+      const cleanColor=isPlaceholderVal(entry.color,['tone','color'])?inferColorFromText(cleanName):sanitizeDetailVal(entry.color);
+      const cleanFabric=isPlaceholderVal(entry.fabric,['material','fabric'])?'':sanitizeDetailVal(entry.fabric);
+      return{...entry,name:cleanName,color:cleanColor,fabric:cleanFabric};
+    }
+
+    function containsPhrase(haystack,needle){
+      if(!haystack||!needle)return false;
+      const esc=needle.toLowerCase().replace(/[.*+?^${}()|[\]\\]/g,'\\$&');
+      return new RegExp(`\\b${esc}\\b`,'i').test(haystack);
+    }
+
+    function formatGarmentFullSpec(entry){
+      const x=resolveGarmentObject(entry);
+      if(!x)return'';
+      const cleanName=sanitizeDetailVal(x.name)||x.name;
+      const cleanSub=sanitizeDetailVal(x.subType||'');
+      const rawColor=isPlaceholderVal(x.color,['tone','color','statement'])?'':sanitizeDetailVal(x.color);
+      let rawAccent=isPlaceholderVal(x.accentColor,['tone','color'])?'':sanitizeDetailVal(x.accentColor);
+      if(rawAccent&&rawColor&&(rawAccent.toLowerCase()===rawColor.toLowerCase()||containsPhrase(rawColor,rawAccent)))rawAccent='';
+
+      let rawMat=isPlaceholderVal(x.fabric,['material','fabric','centerpiece'])?'':sanitizeDetailVal(x.fabric);
+      // Deduplicate repeated words across color, accentColor, material, and item name
+      if(rawMat&&rawColor&&rawMat.toLowerCase()===rawColor.toLowerCase())rawMat='';
+      else if(rawMat&&rawAccent&&rawMat.toLowerCase()===rawAccent.toLowerCase())rawMat='';
+
+      const nameStr=cleanSub&&!containsPhrase(cleanName,cleanSub)?`${cleanName} (${cleanSub})`:cleanName;
+      const parts=[];
+      const colStr=[rawColor,rawAccent?`with ${rawAccent}`:''].filter(Boolean).join(' ');
+      if(colStr&&!containsPhrase(rawMat,colStr)&&!containsPhrase(nameStr,colStr)){
+        // If material already contains rawColor (e.g. color="Silver", material="Sterling Silver") and no accentColor, prefer material
+        if(!rawAccent&&rawMat&&containsPhrase(rawMat,rawColor)){/* skip redundant color */}
+        else parts.push(colStr);
+      }else if(rawAccent&&colStr){
+        parts.push(colStr);
+      }
+      if(rawMat&&!containsPhrase(nameStr,rawMat))parts.push(rawMat);
+      parts.push(nameStr);
+
+      const specs=[];
+      const cleanFit=sanitizeDetailVal(x.fit||'');
+      if(cleanFit&&cleanFit.toLowerCase()!=='featured')specs.push(`${cleanFit} fit`);
+      const cleanPat=sanitizeDetailVal(x.pattern||'');
+      if(cleanPat){
+        if(cleanPat.toLowerCase()==='solid')specs.push('Solid');
+        else specs.push(`pattern/motif: ${cleanPat}`);
+      }
+      const cleanCut=sanitizeDetailVal(x.cut||'');
+      if(cleanCut)specs.push(`cut/details: ${cleanCut}`);
+      const cleanNote=sanitizeDetailVal(x.note||'');
+      if(cleanNote)specs.push(`specific detail: ${cleanNote}`);
+      if(x.isAnchor||x.isCustomAnchor)specs.push('CENTERPIECE ANCHOR');
+      return specs.length?`${parts.join(' ')} [${specs.join('; ')}]`:parts.join(' ');
+    }
+
+    function buildTailoredWatchouts(objs,occ,weather,prof,idx=0){
+      const resolved=(objs||[]).map(resolveGarmentObject).filter(Boolean);
+      const tips=[];
+      const joined=resolved.map(x=>`${x.name||''} ${x.fabric||''} ${x.pattern||''} ${x.cut||''} ${x.note||''} ${x.color||''} ${x.fit||''}`).join(' ').toLowerCase();
+      const top=resolved.find(x=>x.category==='Tops'), bot=resolved.find(x=>x.category==='Bottoms'), one=resolved.find(x=>x.category==='One-Pieces / Suits'), out=resolved.find(x=>x.category==='Outerwear'), shoe=resolved.find(x=>x.category==='Footwear'), accs=resolved.filter(x=>x.category==='Accessories');
+
+      if(/silk|satin|chiffon/.test(joined))tips.push('Watch for ring/bracelet snags on delicate silk/satin and spot-check before misting fragrance.');
+      else if(/linen|cotton|poplin/.test(joined))tips.push('Give the collar, placket, or cuffs a quick steam before stepping out so crisp structure holds.');
+      else if(/wool|cashmere|knit/.test(joined))tips.push('Run a quick lint pass across dark wool/knit surfaces and keep shoulder seams aligned cleanly.');
+      else if(/denim|leather|suede/.test(joined))tips.push('Balance structured leather/denim weight by keeping upper layers relaxed so the silhouette moves smoothly.');
+
+      if(bot){
+        const bMeta=`${bot.cut||''} ${bot.fit||''} ${bot.name||''}`.toLowerCase();
+        if(/high-rise|high rise|pleated/.test(bMeta)&&top)tips.push(`When tucking ${top.name} into ${bot.name}, do a quick sit-test so the waistband stays smooth without side bunching.`);
+        else if(/ankle/.test(bMeta)&&shoe)tips.push(`Check that ${bot.name}'s ankle hem hits cleanly above ${shoe.name}—keep socks no-show or deliberately tonal.`);
+        else if(/wide|loose|full/.test(bMeta)&&shoe)tips.push(`Verify ${bot.name}'s hem clears the ground over ${shoe.name} when walking so the fabric doesn't drag.`);
+      }else if(one){
+        tips.push(`Adjust the drape at ${one.name}'s waist and hem once moving so the line falls evenly from shoulder to ${shoe?shoe.name:'hem'}.`);
+      }
+
+      if(accs.length){
+        const a=accs[0], aMeta=`${a.name||''} ${a.pattern||''} ${a.cut||''} ${a.note||''}`.toLowerCase();
+        const aNote=sanitizeDetailVal(a.note||'');
+        const topCut=sanitizeDetailVal(top?.cut||one?.cut||'');
+        if(/pendant|chain|necklace/.test(aMeta))tips.push(`Center ${a.name}${aNote?` (${aNote})`:''} cleanly against the ${topCut||'neckline'} so it rests visible rather than slipping inside the collar.`);
+        else if(/bag|crossbody|tote/.test(aMeta))tips.push(`Adjust ${a.name}'s strap length to hit above the hip bone so it doesn't rub against ${bot?bot.name:'the waist'} or catch light fabrics.`);
+      }
+
+      const detailPiece=resolved.find(x=>(sanitizeDetailVal(x.pattern)&&x.pattern.toLowerCase()!=='solid')||sanitizeDetailVal(x.note));
+      if(detailPiece&&out)tips.push(`Keep ${out.name} unfastened or pushed slightly open so ${detailPiece.name}'s ${sanitizeDetailVal(detailPiece.pattern)!=='Solid'&&sanitizeDetailVal(detailPiece.pattern)?sanitizeDetailVal(detailPiece.pattern):'detail'} remains the focal point.`);
+      else if(/ivory|white|cream|champagne/.test(joined))tips.push('Check lighting opacity on light ivory/cream pieces and avoid dark unwashed bags rubbing against the fabric.');
+
+      if(weather==='Rainy')tips.push('Cuff or lift longer hems slightly on wet pavement and watch delicate leather/suede against splashes.');
+      else if(weather==='Hot & Humid')tips.push('Leave cuffs/collars slightly unfastened for airflow and avoid heavy overlapping layers.');
+
+      const cleanTopFit=sanitizeDetailVal(top?.fit||'');
+      const extraRotations=[
+        `Check mirror posture from the side: ensure ${cleanTopFit||'the'} upper volume balances cleanly with ${bot?bot.name:'the lower line'}.`,
+        `Match metal hardware (belt buckle, watch, or ${accs[0]?accs[0].name:'jewelry'}) so accents read cohesive in close-up.`,
+        `Before heading out for ${occ||'the day'}, check sleeve length and cuff symmetry so the styling looks intentional rather than rushed.`,
+        `Do a quick stride & arm-raise test to ensure ${out?out.name:'your outer layer'} doesn't pull across the shoulders or twist ${top?top.name:'the base layer'}.`,
+        `Keep the visual anchor clear: let one texture or color lead while keeping secondary pieces understated.`
+      ];
+      if(tips.length<3)tips.push(extraRotations[idx%extraRotations.length]);
+      else tips[tips.length-1]=`${tips[tips.length-1]} ${extraRotations[idx%extraRotations.length]}`;
+      return tips.slice(0,3).join(' • ');
+    }
+
+    function updateCategorySpecificFields(){
+      const cat=document.getElementById('itemCategory')?.value||'Tops';
+      const m=CAT_FIELD_META[cat]||CAT_FIELD_META['Tops'];
+      document.getElementById('itemMaterialLabel').innerText=m.matLabel;
+      document.getElementById('itemFabric').placeholder=m.matPh;
+      document.getElementById('itemPatternLabel').innerText=m.patLabel;
+      document.getElementById('itemPattern').placeholder=m.patPh;
+      document.getElementById('itemCutLabel').innerText=m.cutLabel;
+      document.getElementById('itemCut').placeholder=m.cutPh;
+      document.getElementById('itemFit').placeholder=m.fitPh;
+      document.getElementById('fitQuickChips').innerHTML=FIT_PRESETS.map((f,idx)=>`<button type="button" class="pill small" data-fit="${f}" onclick="pickFitByIdx(${idx})">${f}</button>`).join('');
+      document.getElementById('cutQuickChips').innerHTML=m.cuts.map((c,idx)=>`<button type="button" class="pill small" data-cut="${c}" onclick="toggleCutChipByIdx(${idx})">${c}</button>`).join('');
+      syncFitChips();syncCutChips();
+    }
+    function pickFitByIdx(idx){const val=FIT_PRESETS[idx];if(!val)return;document.getElementById('itemFit').value=val;modalDirty=true;syncFitChips();}
+    function syncFitChips(){const cur=(document.getElementById('itemFit')?.value||'').trim().toLowerCase();document.querySelectorAll('#fitQuickChips .pill').forEach(b=>b.classList.toggle('active',b.dataset.fit.toLowerCase()===cur));}
+    function toggleCutChipByIdx(idx){
+      const cat=document.getElementById('itemCategory')?.value||'Tops',tag=(CAT_FIELD_META[cat]||CAT_FIELD_META['Tops']).cuts[idx];if(!tag)return;
+      const inp=document.getElementById('itemCut');let list=inp.value.split(',').map(s=>s.trim()).filter(Boolean);
+      const exIdx=list.findIndex(s=>s.toLowerCase()===tag.toLowerCase());if(exIdx!==-1)list.splice(exIdx,1);else list.push(tag);
+      inp.value=list.join(', ');modalDirty=true;syncCutChips();
+    }
+    function syncCutChips(){const raw=(document.getElementById('itemCut')?.value||'').toLowerCase();document.querySelectorAll('#cutQuickChips .pill').forEach(b=>b.classList.toggle('active',raw.includes(b.dataset.cut.toLowerCase())));}
+
+    async function migrateLegacyStorage(){
+      [localStorage,sessionStorage].forEach(store=>{
+        try{
+          LEGACY_KEYS.forEach(([o,n])=>{const v=store.getItem(o);if(v!==null&&store.getItem(n)===null){store.setItem(n,v);store.removeItem(o);}});
+          const ot=store.getItem('envogue_taste_memory');if(ot!==null&&store.getItem(KEY_TASTE)===null){store.setItem(KEY_TASTE,ot);store.removeItem('envogue_taste_memory');}
+        }catch(e){}
+      });
+      for(const k of[KEY_CLOTHES,KEY_SAVED,KEY_BATCHES]){
+        if((await EnVogueDB.get(k))===null){try{const ls=localStorage.getItem(k);if(ls!==null){await EnVogueDB.set(k,JSON.parse(ls));localStorage.removeItem(k);}}catch(e){}}
+      }
+      const oldIdbTaste=await EnVogueDB.get('envogue_taste_memory');
+      if(oldIdbTaste&&!localStorage.getItem(KEY_TASTE)){
+        const m={likedCombos:oldIdbTaste.liked||[],dislikedCombos:oldIdbTaste.disliked||[],avoidedPairs:[],dislikedPieces:(oldIdbTaste.disliked||[]).map(d=>d.dislikedPiece).filter(Boolean),likedColors:[...new Set((oldIdbTaste.liked||[]).flatMap(l=>l.colors||[]))],preferredSilhouettes:[],customFeedbackNotes:[]};
+        try{localStorage.setItem(KEY_TASTE,JSON.stringify(m));}catch(e){}
+        await EnVogueDB.del('envogue_taste_memory');
+      }
+    }
+
+    function updateStorageUsageMeter(){
+      const txtEl=document.getElementById('storageUsageText'),warnEl=document.getElementById('storageUsageWarn');if(!txtEl)return;
+      try{
+        const kb=Math.round((new Blob([JSON.stringify(items)]).size+new Blob([JSON.stringify(savedOutfits)]).size)/1024);
+        const disp=kb>=1024?`${(kb/1024).toFixed(2)} MB`:`${kb} KB`, photos=items.filter(i=>!!i.photo).length;
+        txtEl.innerText=`Media & Lookbook Used: ${disp} (${photos} photo${photos===1?'':'s'})`;
+        warnEl.innerText=kb>15360?'Large media footprint (>15 MB). Export a .JSON backup periodically.':'IndexedDB active • Auto-compressed photos for high capacity.';
+        warnEl.style.color=kb>15360?'var(--accent)':'var(--muted)';
+      }catch(e){txtEl.innerText='IndexedDB Storage Active';}
+    }
+
+    const getUserApiKey=()=>(localStorage.getItem(KEY_API)||sessionStorage.getItem(KEY_API)||'').trim();
+    function updateAiModeBadge(){
+      const b=document.getElementById('aiModeBadge');if(!b)return;
+      const k=getUserApiKey();b.innerText=k?`Gemini AI (${profile.model||DEFAULT_MODEL})`:'Built-In Engine';b.style.color=k?'var(--accent)':'var(--muted)';
+    }
+
+    async function callGemini(key,parts,jsonMode=true){
+      const model=['gemini-3.5-flash-lite','gemini-2.5-flash-lite','gemini-3.6-flash'].includes(profile.model)?profile.model:DEFAULT_MODEL;
+      const body={contents:[{role:'user',parts}]};
+      if(jsonMode)body.generationConfig={responseMimeType:'application/json'};
+      const res=await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(model)}:generateContent?key=${encodeURIComponent(key)}`,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body)});
+      if(!res.ok)throw new Error(`HTTP ${res.status} (${model})`);
+      const j=await res.json();
+      let raw=(j.candidates?.[0]?.content?.parts?.[0]?.text||'').trim();
+      if(!jsonMode)return raw;
+      if(raw.startsWith('```'))raw=raw.replace(/^```(?:json)?\s*/i,'').replace(/\s*```$/,'');
+      return JSON.parse(raw);
+    }
+
+    function getCategorySketchSVG(cat,sub=''){
+      const s=(sub||'').toLowerCase();
+      if(s.includes('bag')||s.includes('tote')||s.includes('clutch'))return`<svg width="34" height="34" viewBox="0 0 36 36" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M12 13V9a6 6 0 0112 0v4"/><rect x="7" y="13" width="22" height="17" rx="3"/><path d="M7 18h22"/></svg>`;
+      if(cat==='Tops')return`<svg width="34" height="34" viewBox="0 0 36 36" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M12 6l6 4 6-4 7 4-3 7-4-2v15H12V15l-4 2-3-7z"/></svg>`;
+      if(cat==='Bottoms')return`<svg width="34" height="34" viewBox="0 0 36 36" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M10 6h16l2 24h-7l-3-13-3 13H8z"/><path d="M10 10h16"/></svg>`;
+      if(cat==='One-Pieces / Suits')return`<svg width="34" height="34" viewBox="0 0 36 36" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M13 5l5 3 5-3 3 7-3 4 4 15H9l4-15-3-4z"/><path d="M13 15h10"/></svg>`;
+      if(cat==='Outerwear')return`<svg width="34" height="34" viewBox="0 0 36 36" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M11 6l7 5 7-5 6 5-2 17h-5V14l-1 16H13l-1-16v14H7L5 11z"/><path d="M18 11v19"/></svg>`;
+      if(cat==='Footwear')return`<svg width="34" height="34" viewBox="0 0 36 36" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M8 12v13h21c1-4-3-6-7-7l-5-6H8z"/><path d="M8 25h21"/></svg>`;
+      return`<svg width="34" height="34" viewBox="0 0 36 36" fill="none" stroke="currentColor" stroke-width="1.5"><circle cx="18" cy="18" r="9"/><path d="M18 5v4M18 27v4M5 18h4M27 18h4"/></svg>`;
+    }
+
+    function copyPromptFromElement(btn){
+      const p=btn.getAttribute('data-prompt')||'';if(!p)return showToast('No prompt found');
+      const done=()=>{const o=btn.innerText;btn.innerText='Copied ✓';btn.classList.add('copied');showToast('Prompt copied!');setTimeout(()=>{btn.innerText=o;btn.classList.remove('copied');},1800);};
+      if(navigator.clipboard&&window.isSecureContext){navigator.clipboard.writeText(p).then(done).catch(()=>fallbackCopy(p)?done():showDialog('Studio Prompt',p,[{label:'Close',primary:true}]));}
+      else fallbackCopy(p)?done():showDialog('Studio Prompt',p,[{label:'Close',primary:true}]);
+    }
+    function fallbackCopy(t){let ok=false;const a=document.createElement('textarea');a.value=t;a.style.cssText='position:fixed;top:0;left:0;opacity:0;';a.setAttribute('readonly','');document.body.appendChild(a);a.focus();a.select();a.setSelectionRange(0,99999);try{ok=document.execCommand('copy');}catch(e){}document.body.removeChild(a);return ok;}
+
+    function showDialog(title,msg,btns=[]){
+      document.getElementById('dialogTitle').innerText=title;document.getElementById('dialogMessage').innerText=msg;
+      const w=document.getElementById('dialogButtons');w.innerHTML='';
+      btns.forEach(b=>{const btn=document.createElement('button');btn.type='button';btn.className=b.danger?'btn-danger':(b.primary?'btn-primary':'btn-secondary');btn.innerText=b.label;btn.onclick=()=>{closeAppDialog();if(b.action)b.action();};w.appendChild(btn);});
+      document.getElementById('appDialogModal').classList.add('active');document.body.classList.add('modal-open');
+    }
+    function closeAppDialog(){document.getElementById('appDialogModal').classList.remove('active');if(!document.getElementById('itemModal').classList.contains('active'))document.body.classList.remove('modal-open');}
+
+    function updateNavCounts(){
+      const c1=document.getElementById('topClothesCount'),c2=document.getElementById('topSavedCount');
+      if(c1)c1.innerText=items.length;if(c2)c2.innerText=savedOutfits.length;
+      const rc=document.getElementById('btnResetClothes'),rs=document.getElementById('btnResetSaved');
+      if(rc)rc.innerText=`Clear Clothes (${items.length})`;if(rs)rs.innerText=`Clear Saved (${savedOutfits.length})`;
+    }
+
+    function navigateTo(s){
+      document.querySelectorAll('.screen-view').forEach(e=>e.classList.remove('active'));
+      document.querySelectorAll('.nav-btn,.top-pill').forEach(e=>e.classList.remove('active'));
+      document.getElementById(`screen${s}`).classList.add('active');document.getElementById(`tab${s}`).classList.add('active');document.getElementById(`topNav${s}`).classList.add('active');
+      if(s==='Clothes')renderClothes();
+      else if(s==='Outfits'){populateAnchorDropdown();renderLockedAnchorChips();updateAiModeBadge();updateProfileStatusBadge();validateWardrobeForOutfits();renderRecentBatchesTray();renderOutfitsScreenInitialState();}
+      else if(s==='Saved')renderSavedOutfits();
+      else if(s==='Profile'){updateProfileStatusBadge();renderTasteSummary();updateNavCounts();updateStorageUsageMeter();}
+      window.scrollTo({top:0,behavior:'smooth'});
+    }
+    function toggleSectionBody(id){const el=document.getElementById(id);if(el)el.style.display=(el.style.display==='none'||!el.style.display)?'flex':'none';}
+    function handleCategoryPillClick(c){activeWardrobeCategory=c;document.querySelectorAll('#wardrobeCategoryPills .pill').forEach(p=>p.classList.toggle('active',p.dataset.cat===c));renderClothes();}
+
+    function showToast(msg,allowUndo=false){
+      const t=document.getElementById('toastMessage'),tx=document.getElementById('toastText'),u=document.getElementById('btnToastUndo');
+      tx.innerText=msg;u.style.display=(allowUndo&&undoHistoryStack.length>0)?'inline-block':'none';
+      clearTimeout(toastTimeout);t.classList.add('show');toastTimeout=setTimeout(()=>{t.classList.remove('show');},allowUndo?6500:2800);
+    }
+    async function triggerUndoAction(){
+      if(!undoHistoryStack.length)return;
+      const a=undoHistoryStack.pop();
+      if(a.type==='garment'){items.splice(Math.min(a.index,items.length),0,a.data);await saveClothes();navigateTo('Clothes');showToast(`Restored "${a.data.name}"`,undoHistoryStack.length>0);}
+      else if(a.type==='bulk_garments'){a.items.sort((x,y)=>x.index-y.index).forEach(it=>items.splice(Math.min(it.index,items.length),0,it.data));await saveClothes();navigateTo('Clothes');showToast(`Restored ${a.items.length} garments`,undoHistoryStack.length>0);}
+      else if(a.type==='sample_load'){items=a.prevItems;await saveClothes();renderClothes();showToast('Reverted sample capsule',undoHistoryStack.length>0);}
+      else if(a.type==='outfit'){savedOutfits.splice(Math.min(a.index,savedOutfits.length),0,a.data);await saveSavedOutfits();navigateTo('Saved');renderSavedOutfits();showToast(`Restored "${a.data.name}"`,undoHistoryStack.length>0);}
+      if(!undoHistoryStack.length)document.getElementById('btnToastUndo').style.display='none';
+    }
+
+    function toggleGarmentSelect(id,ev){if(ev)ev.stopPropagation();selectedGarmentIds.has(id)?selectedGarmentIds.delete(id):selectedGarmentIds.add(id);updateBatchUI();}
+    function getFilteredWardrobeItems(){
+      const q=(document.getElementById('wardrobeSearchInput')?.value||'').trim().toLowerCase(), sort=document.getElementById('wardrobeSortSelect')?.value||'newest';
+      let r=items.filter(i=>(activeWardrobeCategory==='All'||i.category===activeWardrobeCategory)&&(!q||[i.name,i.subType,i.color,i.accentColor,i.fabric,i.fit,i.pattern,i.cut,i.note,i.formality].some(v=>(v||'').toLowerCase().includes(q))));
+      if(sort==='color')r=[...r].sort((a,b)=>(a.color||'').localeCompare(b.color||''));
+      else if(sort==='clean')r=[...r].sort((a,b)=>Number(!!a.inLaundry)-Number(!!b.inLaundry));
+      return r;
+    }
+    function selectAllVisibleGarments(){getFilteredWardrobeItems().forEach(i=>selectedGarmentIds.add(i.id));document.querySelectorAll('.card-cb').forEach(cb=>{if(selectedGarmentIds.has(cb.value))cb.checked=true;});updateBatchUI();}
+    function updateBatchUI(){const c=selectedGarmentIds.size;document.getElementById('batchActionBar').classList.toggle('active',c>0);document.getElementById('batchSelectedText').innerText=`${c} selected`;document.getElementById('btnBatchCreateOutfits').innerText=`Create Outfits (${c})`;}
+    function createOutfitsWithSelected(){if(!selectedGarmentIds.size)return;const c=selectedGarmentIds.size;selectedGarmentIds.forEach(id=>lockedAnchorIds.add(id));selectedGarmentIds.clear();updateBatchUI();navigateTo('Outfits');showToast(`Locked ${c} anchor piece${c===1?'':'s'}`);}
+    function deleteSelectedGarments(){
+      const c=selectedGarmentIds.size;if(!c)return;
+      showDialog('Delete Selected Garments?',`Delete ${c} selected garment${c===1?'':'s'}? You can undo right after.`,[
+        {label:`Delete ${c} Item${c===1?'':'s'}`,danger:true,action:async()=>{const d=[],r=[];items.forEach((it,i)=>{if(selectedGarmentIds.has(it.id)){d.push({data:it,index:i});lockedAnchorIds.delete(it.id);}else r.push(it);});undoHistoryStack.push({type:'bulk_garments',items:d});items=r;selectedGarmentIds.clear();updateBatchUI();await saveClothes();showToast(`Deleted ${d.length} garment${d.length===1?'':'s'}`,true);}},
+        {label:'Cancel'}
+      ]);
+    }
+    async function loadSampleCapsule(){const prev=JSON.parse(JSON.stringify(items));items=JSON.parse(JSON.stringify(SAMPLE_CAPSULE));undoHistoryStack.push({type:'sample_load',prevItems:prev});await saveClothes();showToast('Loaded 10-piece sample capsule!',true);}
+
+    function handlePhotoUpload(input){
+      if(!input.files?.[0])return;
+      const r=new FileReader();
+      r.onload=e=>{const img=new Image();img.onload=()=>{const c=document.createElement('canvas'),m=540;let w=img.width,h=img.height;if(w>h&&w>m){h=Math.round((h*m)/w);w=m;}else if(h>m){w=Math.round((w*m)/h);h=m;}c.width=w;c.height=h;c.getContext('2d').drawImage(img,0,0,w,h);const d=c.toDataURL('image/jpeg',0.72);document.getElementById('itemPhotoData').value=d;document.getElementById('photoPreviewImg').src=d;document.getElementById('photoPreviewWrap').style.display='block';document.getElementById('btnAiDetect').disabled=false;document.getElementById('aiDetectHint').innerText='Ready to analyze photo with Gemini Vision.';modalDirty=true;};img.src=e.target.result;};
+      r.readAsDataURL(input.files[0]);
+    }
+    function removePhoto(){document.getElementById('itemPhotoData').value='';document.getElementById('photoPreviewImg').src='';document.getElementById('photoPreviewWrap').style.display='none';document.getElementById('btnAiDetect').disabled=true;document.getElementById('aiDetectHint').innerText='Upload a garment photo above to enable AI auto-fill.';document.getElementById('photoFileInput').value='';}
+
+    async function runGeminiVisionDetect(){
+      const b64=document.getElementById('itemPhotoData').value,k=getUserApiKey(),btn=document.getElementById('btnAiDetect'),ldr=document.getElementById('aiDetectLoader');
+      btn.disabled=true;ldr.style.display='flex';
+      try{
+        const clean=b64.replace(/^data:image\/[^;]+;base64,/,'');
+        const p=await callGemini(k,[{text:'Analyze this clothing/accessory/footwear photo in high detail. Return ONLY JSON: {"name":"...","category":"Tops"|"Bottoms"|"One-Pieces / Suits"|"Outerwear"|"Footwear"|"Accessories","subType":"Tee/Jeans/Chain/Bag/etc","color":"...","accentColor":"...","fabric":"material e.g. Cotton, Sterling Silver, Leather","fit":"custom or Slim/Regular/Loose/Oversized","pattern":"exact motif/embroidery/pendant/finish","formality":"Lounge/Gym"|"Casual"|"Smart-Casual"|"Formal/Festive","season":"Lightweight/Hot"|"All-Season"|"Warm/Layering","cut":"category-specific neckline/rise/ankle-length/chain-drop/heel","note":"any exact pendant symbol, embroidery placement, or hardware"}'},{inlineData:{mimeType:'image/jpeg',data:clean}}],true);
+        if(p.category&&SECTIONS.includes(p.category)){document.getElementById('itemCategory').value=p.category;updateCategorySpecificFields();}
+        if(p.name)document.getElementById('itemName').value=p.name;
+        if(p.subType)document.getElementById('itemSubType').value=p.subType;
+        if(p.color)document.getElementById('itemColor').value=p.color;
+        if(p.accentColor!==undefined)document.getElementById('itemAccentColor').value=p.accentColor;
+        if(p.fabric)document.getElementById('itemFabric').value=p.fabric;
+        if(p.fit){document.getElementById('itemFit').value=p.fit;syncFitChips();}
+        if(p.pattern)document.getElementById('itemPattern').value=p.pattern;
+        if(p.cut){document.getElementById('itemCut').value=p.cut;syncCutChips();}
+        if(p.note)document.getElementById('itemNote').value=p.note;
+        if(p.formality)setModalChip('formalityChips','itemFormality',p.formality);
+        if(p.season)setModalChip('seasonChips','itemSeason',p.season);
+        modalDirty=true;showToast('Details detected via Gemini Vision');
+      }catch(e){showDialog('AI Vision Failed',`Could not analyze photo (${e.message}).`,[{label:'Retry',primary:true,action:runGeminiVisionDetect},{label:'Enter Manually'}]);}
+      finally{btn.disabled=!document.getElementById('itemPhotoData').value;ldr.style.display='none';}
+    }
+    function autoDetectAttributesFromPhoto(){
+      if(!document.getElementById('itemPhotoData').value)return showToast('Upload a photo first');
+      if(!getUserApiKey())return showDialog('Gemini API Key Needed','Add your Gemini API key in Stylist Profile → AI Engine Settings to enable photo auto-detect.',[{label:'Open AI Settings',primary:true,action:()=>{closeModal();navigateTo('Profile');toggleSectionBody('aiSettingsBody');}},{label:'Enter Manually'}]);
+      const typed=['itemName','itemColor','itemFabric','itemPattern'].some(id=>document.getElementById(id).value.trim().length>0);
+      if(typed)showDialog('Overwrite Typed Fields?','Replace your entered details with AI-detected values?',[{label:'Overwrite with AI',primary:true,action:runGeminiVisionDetect},{label:'Keep My Text'}]);
+      else runGeminiVisionDetect();
+    }
+
+    async function loadClothes(){const s=await persistStoreGet(KEY_CLOTHES);items=Array.isArray(s)?s.map(normalizeItem).filter(Boolean):[];updateNavCounts();}
+    async function saveClothes(){await persistStoreSet(KEY_CLOTHES,items);updateNavCounts();populateAnchorDropdown();renderClothes();}
+    function anchorFromWardrobe(id,ev){if(ev)ev.stopPropagation();lockedAnchorIds.has(id)?lockedAnchorIds.delete(id):lockedAnchorIds.add(id);renderClothes();if(lockedAnchorIds.has(id)){navigateTo('Outfits');showToast(`Anchor locked: ${items.find(i=>i.id===id)?.name||''}`);}else showToast('Removed anchor lock');}
+    async function toggleLaundry(id,ev){if(ev)ev.stopPropagation();const it=items.find(i=>i.id===id);if(!it)return;it.inLaundry=!it.inLaundry;await saveClothes();showToast(it.inLaundry?`${it.name} marked unavailable / in laundry`:`${it.name} marked clean`);}
+    async function deleteItem(id,ev){if(ev)ev.stopPropagation();const idx=items.findIndex(i=>i.id===id);if(idx===-1)return;undoHistoryStack.push({type:'garment',data:items[idx],index:idx});lockedAnchorIds.delete(id);selectedGarmentIds.delete(id);items.splice(idx,1);updateBatchUI();await saveClothes();showToast('Garment deleted',true);}
+
+    function renderClothes(){
+      const container=document.getElementById('wardrobeSections');
+      document.getElementById('totalCount').innerText=`${items.length} garment${items.length===1?'':'s'}`;
+      if(!items.length){
+        container.innerHTML=`<div class="empty-card"><div class="empty-icon"><svg width="24" height="24" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v16m8-8H4"/></svg></div><h3 class="empty-title">Your Wardrobe is Empty</h3><p class="empty-desc">Add your clothes or load a 10-piece capsule to test EnVogue immediately.</p><div style="display:flex;flex-direction:column;gap:10px;width:100%;max-width:280px;margin-top:4px;"><button type="button" class="btn-primary" onclick="openAddModal('Tops')">+ Add First Garment</button><button type="button" class="btn-secondary" onclick="loadSampleCapsule()">Try with Sample Capsule Wardrobe</button></div></div>`;
+        return;
+      }
+      const filtered=getFilteredWardrobeItems(), q=(document.getElementById('wardrobeSearchInput')?.value||'').trim(), secs=activeWardrobeCategory==='All'?SECTIONS:[activeWardrobeCategory];
+      if(!filtered.length){container.innerHTML=`<div class="empty-card" style="padding:24px;"><p class="empty-desc">No items match your search in ${escapeHtml(activeWardrobeCategory)}.</p><button type="button" class="btn-primary" style="font-size:11px;padding:6px 14px;min-height:40px;" onclick="document.getElementById('wardrobeSearchInput').value='';handleCategoryPillClick('All');">Reset Filters</button></div>`;return;}
+      let html='';
+      secs.forEach(sec=>{
+        const secItems=filtered.filter(i=>i.category===sec);if(q&&!secItems.length)return;
+        html+=`<section class="section-block"><div class="section-hdr"><div><span class="section-title">${sec}</span> <span class="header-meta">(${secItems.length})</span></div><button type="button" class="btn-add-sec" onclick="openAddModal('${sec}')">+ Add</button></div><div class="items-list">${!secItems.length?`<div class="empty-card" style="padding:18px 14px;"><p class="empty-desc" style="font-size:12px;">No ${sec.toLowerCase()} cataloged yet.</p><button type="button" class="btn-primary" style="padding:6px 14px;font-size:11px;min-height:40px;" onclick="openAddModal('${sec}')">+ Add ${getSingularCategory(sec)}</button></div>`:secItems.map(item=>`
+          <div class="card ${item.inLaundry?'laundry':''}" onclick="openEditModal('${item.id}')">
+            <label class="card-cb-wrap" onclick="event.stopPropagation();"><input type="checkbox" class="card-cb" value="${item.id}" onchange="toggleGarmentSelect('${item.id}',event)" ${selectedGarmentIds.has(item.id)?'checked':''}></label>
+            <div class="card-media-wrap">${item.photo?`<img src="${item.photo}" alt="${escapeHtml(item.name)}" class="card-media">`:`<div class="sketch-thumb">${getCategorySketchSVG(item.category,item.subType)}<span class="swatch-dot" style="background:${getColorCode(item.color)};"></span></div>`}</div>
+            <div class="card-body">
+              <div class="card-row"><div class="card-name">${escapeHtml(item.name)}</div><div class="card-actions" onclick="event.stopPropagation();">
+                <button type="button" class="icon-btn ${lockedAnchorIds.has(item.id)?'active':''}" title="Style Around This" onclick="anchorFromWardrobe('${item.id}',event)"><svg width="16" height="16" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 2a3 3 0 100 6 3 3 0 000-6zm0 6v14m-7-7a7 7 0 0014 0M5 12H2m20 0h-3"/></svg></button>
+                <button type="button" class="icon-btn ${item.inLaundry?'active':''}" title="In Laundry / Unavailable" onclick="toggleLaundry('${item.id}',event)"><svg width="16" height="16" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M20.354 15.354A9 9 0 018.646 3.646 9.003 9.003 0 0012 21a9.003 9.003 0 008.354-5.646z"/></svg></button>
+                <button type="button" class="icon-btn delete" title="Delete" onclick="deleteItem('${item.id}',event)"><svg width="16" height="16" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"/></svg></button>
+              </div></div>
+              <div class="tags">${lockedAnchorIds.has(item.id)?'<span class="tag anchor-tag">⚓ Anchor</span>':''}${item.inLaundry?'<span class="tag laundry-tag">In Laundry</span>':''}${item.subType?`<span class="tag">${escapeHtml(item.subType)}</span>`:''}<span class="tag">${escapeHtml(item.color)}${sanitizeDetailVal(item.accentColor)?' + '+escapeHtml(sanitizeDetailVal(item.accentColor)):''}</span><span class="tag">${escapeHtml(item.fabric)}</span>${sanitizeDetailVal(item.pattern)?`<span class="tag">${escapeHtml(sanitizeDetailVal(item.pattern))}</span>`:''}${sanitizeDetailVal(item.fit)?`<span class="tag">${escapeHtml(sanitizeDetailVal(item.fit))}</span>`:''}${sanitizeDetailVal(item.cut)?`<span class="tag">${escapeHtml(sanitizeDetailVal(item.cut))}</span>`:''}${item.formality?`<span class="tag">${escapeHtml(item.formality)}</span>`:''}</div>
+              ${item.note?`<p class="note-text">“${escapeHtml(item.note)}”</p>`:''}
+            </div>
+          </div>`).join('')}</div></section>`;
+      });
+      container.innerHTML=html;
+    }
+
+    function setModalChip(gid,iid,val){document.getElementById(iid).value=val;document.querySelectorAll(`#${gid} .pill`).forEach(b=>b.classList.toggle('active',b.dataset.val===val));}
+    function setupModalChipGroups(){
+      document.querySelectorAll('#formalityChips .pill').forEach(b=>b.addEventListener('click',()=>{setModalChip('formalityChips','itemFormality',b.dataset.val);modalDirty=true;}));
+      document.querySelectorAll('#seasonChips .pill').forEach(b=>b.addEventListener('click',()=>{setModalChip('seasonChips','itemSeason',b.dataset.val);modalDirty=true;}));
+    }
+    function openAddModal(cat='Tops'){
+      document.getElementById('itemForm').reset();document.getElementById('itemId').value='';removePhoto();
+      document.getElementById('itemCategory').value=SECTIONS.includes(cat)?cat:'Tops';
+      updateCategorySpecificFields();
+      setModalChip('formalityChips','itemFormality','Smart-Casual');setModalChip('seasonChips','itemSeason','All-Season');
+      document.getElementById('itemInLaundry').checked=false;document.getElementById('btnDuplicateInModal').style.display='none';
+      document.getElementById('modalTitle').innerText='Add '+getSingularCategory(cat);document.getElementById('modalSubmitBtn').innerText='Add Item';
+      modalDirty=false;document.getElementById('itemModal').classList.add('active');document.body.classList.add('modal-open');
+    }
+    function openEditModal(id){
+      const it=items.find(i=>i.id===id);if(!it)return;
+      document.getElementById('itemId').value=it.id;
+      document.getElementById('itemCategory').value=SECTIONS.includes(it.category)?it.category:'Tops';
+      updateCategorySpecificFields();
+      document.getElementById('itemSubType').value=it.subType||'';document.getElementById('itemName').value=it.name;
+      document.getElementById('itemColor').value=it.color;document.getElementById('itemAccentColor').value=it.accentColor||'';
+      document.getElementById('itemFabric').value=it.fabric;document.getElementById('itemFit').value=it.fit||'Regular';
+      document.getElementById('itemPattern').value=it.pattern||'Solid';document.getElementById('itemCut').value=it.cut||'';
+      document.getElementById('itemNote').value=it.note||'';document.getElementById('itemInLaundry').checked=!!it.inLaundry;
+      syncFitChips();syncCutChips();
+      setModalChip('formalityChips','itemFormality',it.formality||'Smart-Casual');setModalChip('seasonChips','itemSeason',it.season||'All-Season');
+      if(it.photo){document.getElementById('itemPhotoData').value=it.photo;document.getElementById('photoPreviewImg').src=it.photo;document.getElementById('photoPreviewWrap').style.display='block';document.getElementById('btnAiDetect').disabled=false;document.getElementById('aiDetectHint').innerText='Ready to analyze photo with Gemini Vision.';}else removePhoto();
+      document.getElementById('btnDuplicateInModal').style.display='inline-flex';
+      document.getElementById('modalTitle').innerText='View / Edit '+getSingularCategory(it.category);document.getElementById('modalSubmitBtn').innerText='Save Changes';
+      modalDirty=false;document.getElementById('itemModal').classList.add('active');document.body.classList.add('modal-open');
+    }
+    async function duplicateFromModal(){const id=document.getElementById('itemId').value,orig=items.find(i=>i.id===id);if(!orig)return;items.unshift({...orig,id:uid(),name:`${orig.name} (Variant)`});await saveClothes();closeModal();showToast(`Duplicated "${orig.name}"`);}
+    function attemptCloseModal(){if(modalDirty)return showDialog('Discard Unsaved Changes?','You have unsaved edits in this form.',[{label:'Discard',danger:true,action:closeModal},{label:'Keep Editing',primary:true}]);closeModal();}
+    function closeModal(){modalDirty=false;document.getElementById('itemModal').classList.remove('active');document.body.classList.remove('modal-open');}
+    async function handleFormSubmit(e){
+      e.preventDefault();const id=document.getElementById('itemId').value;
+      const obj={id:id||uid(),category:document.getElementById('itemCategory').value,subType:document.getElementById('itemSubType').value.trim(),name:document.getElementById('itemName').value.trim(),color:document.getElementById('itemColor').value.trim(),accentColor:document.getElementById('itemAccentColor').value.trim(),fabric:document.getElementById('itemFabric').value.trim(),fit:document.getElementById('itemFit').value.trim(),pattern:document.getElementById('itemPattern').value.trim(),formality:document.getElementById('itemFormality').value,season:document.getElementById('itemSeason').value,cut:document.getElementById('itemCut').value.trim(),note:document.getElementById('itemNote').value.trim(),photo:document.getElementById('itemPhotoData').value,inLaundry:document.getElementById('itemInLaundry').checked};
+      if(id){const i=items.findIndex(x=>x.id===id);if(i!==-1)items[i]=obj;}else items.unshift(obj);
+      await saveClothes();closeModal();showToast(id?`Updated "${obj.name}"`:`Added "${obj.name}"`);
+    }
+
+    function populateAnchorDropdown(){
+      const sel=document.getElementById('anchorPieceSelect');if(!sel)return;const prev=sel.value;
+      let h='<option value="">Add a wardrobe piece as anchor...</option>';
+      SECTIONS.forEach(sec=>{const si=items.filter(i=>i.category===sec);if(si.length){h+=`<optgroup label="${escapeHtml(sec)}">${si.map(it=>`<option value="${it.id}">${escapeHtml(it.name)} (${escapeHtml(it.color)}${it.inLaundry?' • Laundry':''})</option>`).join('')}</optgroup>`;}});
+      h+='<option value="__custom__">+ Type a custom statement piece...</option>';
+      sel.innerHTML=h;sel.value=(prev==='__custom__')?'__custom__':'';
+    }
+    function handleAnchorSelectChange(){
+      const sel=document.getElementById('anchorPieceSelect'),cw=document.getElementById('anchorCustomWrap'),v=sel?.value||'';
+      if(v==='__custom__'){cw.style.display='block';renderLockedAnchorChips();validateWardrobeForOutfits();return;}
+      cw.style.display='none';if(v){lockedAnchorIds.add(v);sel.value='';renderLockedAnchorChips();validateWardrobeForOutfits();}
+    }
+    function removeLockedAnchor(id){lockedAnchorIds.delete(id);renderLockedAnchorChips();validateWardrobeForOutfits();}
+    function clearCustomAnchor(){document.getElementById('anchorPieceCustom').value='';document.getElementById('anchorPieceSelect').value='';document.getElementById('anchorCustomWrap').style.display='none';renderLockedAnchorChips();validateWardrobeForOutfits();}
+    function renderLockedAnchorChips(){
+      const w=document.getElementById('lockedAnchorChips');if(!w)return;const chips=[];
+      lockedAnchorIds.forEach(id=>{const it=items.find(x=>x.id===id);if(it)chips.push(`<button type="button" class="pill small active" onclick="removeLockedAnchor('${it.id}')">⚓ ${escapeHtml(it.name)} &times;</button>`);else lockedAnchorIds.delete(id);});
+      const ct=(document.getElementById('anchorPieceCustom')?.value||'').trim();
+      if(ct)chips.push(`<button type="button" class="pill small active" onclick="clearCustomAnchor()">⚓ Custom: ${escapeHtml(ct)} &times;</button>`);
+      w.innerHTML=chips.join('');w.style.display=chips.length?'flex':'none';
+    }
+    function getAnchorBundle(){const wa=[];lockedAnchorIds.forEach(id=>{const it=items.find(x=>x.id===id);if(it)wa.push(it);});return{wardrobeAnchors:wa,customText:(document.getElementById('anchorPieceCustom')?.value||'').trim()};}
+
+    function validateWardrobeForOutfits(){
+      const box=document.getElementById('wardrobeGuardrailBox'),btn=document.getElementById('btnGenerateOutfits');if(!box||!btn)return true;
+      const a=getAnchorBundle(),aid=new Set(a.wardrobeAnchors.map(x=>x.id)),avail=items.filter(i=>!i.inLaundry||aid.has(i.id));
+      const hasT=avail.some(i=>i.category==='Tops'),hasB=avail.some(i=>i.category==='Bottoms'),hasO=avail.some(i=>i.category==='One-Pieces / Suits');
+      if((hasT&&hasB)||hasO||(a.customText&&avail.length>=1)){box.style.display='none';btn.disabled=false;return true;}
+      btn.disabled=true;let mCat='Tops',msg='Add at least 1 Top and 1 Bottom (or 1 One-Piece / Suit) to compose complete outfits.';
+      if(!hasT&&hasB){mCat='Tops';msg='You have Bottoms ready, but need at least 1 available Top.';}
+      else if(hasT&&!hasB){mCat='Bottoms';msg='You have Tops ready, but need at least 1 available Bottom (or One-Piece).';}
+      else if(items.length&&!avail.length){msg='All garments are marked In Laundry. Mark pieces clean or add a new item.';}
+      box.className='info-banner';box.style.display='flex';
+      box.innerHTML=`<span><strong>Wardrobe Check:</strong> ${escapeHtml(msg)}</span><button type="button" class="btn-primary" style="min-height:40px;font-size:12px;" onclick="openAddModal('${mCat}')">+ Add ${getSingularCategory(mCat)}</button>`;
+      return false;
+    }
+
+    async function loadTasteMemory(){const t=await persistStoreGet(KEY_TASTE,true);if(t&&typeof t==='object')tasteMemory=Object.assign({likedCombos:[],dislikedCombos:[],avoidedPairs:[],dislikedPieces:[],likedColors:[],preferredSilhouettes:[],customFeedbackNotes:[]},t);}
+    async function saveTasteMemory(){await persistStoreSet(KEY_TASTE,tasteMemory,true);renderTasteSummary();}
+    function renderTasteSummary(){
+      const b=document.getElementById('tasteSummaryBox');if(!b)return;
+      const cNotes=tasteMemory.customFeedbackNotes||[];
+      if(!tasteMemory.likedCombos.length&&!tasteMemory.dislikedCombos.length&&!tasteMemory.avoidedPairs.length&&!cNotes.length){b.innerText='No feedback recorded yet. Tap Love This or Dislike on outfits to build your Style DNA.';return;}
+      const cols=[...new Set(tasteMemory.likedColors)].slice(0,6), reas=[...new Set(tasteMemory.dislikedCombos.map(d=>d.reason).filter(Boolean))].slice(0,5);
+      const pairs=tasteMemory.avoidedPairs.slice(0,4).map(p=>`${items.find(i=>i.id===p[0])?.name||'Item'} + ${items.find(i=>i.id===p[1])?.name||'Item'}`);
+      const notesTxt=cNotes.slice(0,5).map(n=>typeof n==='string'?n:n.note).filter(Boolean);
+      b.innerHTML=`<div><strong style="color:var(--ok);">Loved Looks (${tasteMemory.likedCombos.length}):</strong> ${cols.length?'Favors '+escapeHtml(cols.join(', ')):'Recorded'}</div><div style="margin-top:4px;"><strong style="color:var(--danger);">Disliked (${tasteMemory.dislikedCombos.length}):</strong> ${reas.length?escapeHtml(reas.join(', ')):'Recorded'}</div>${tasteMemory.dislikedPieces.length?`<div style="margin-top:4px;"><strong>Avoided Pieces:</strong> ${escapeHtml(tasteMemory.dislikedPieces.join(', '))}</div>`:''}${pairs.length?`<div style="margin-top:4px;"><strong>Never Pair:</strong> ${escapeHtml(pairs.join(' • '))}</div>`:''}${notesTxt.length?`<div style="margin-top:4px;"><strong>Your Custom Notes:</strong> ${escapeHtml(notesTxt.join(' ; '))}</div>`:''}`;
+    }
+
+    const getOutfitSig=o=>(o.itemsObjects||[]).map(i=>i.id||i.name).sort().join('|');
+    async function applyFeedback(outfit,sentiment,reason='',pieceIdx=-1,customNote=''){
+      const sig=getOutfitSig(outfit),cols=(outfit.itemsObjects||[]).map(i=>i.color).filter(Boolean),fits=(outfit.itemsObjects||[]).map(i=>i.fit).filter(Boolean),ids=(outfit.itemsObjects||[]).map(i=>i.id).filter(Boolean);
+      const dp=(pieceIdx>=0&&outfit.itemsObjects?.[pieceIdx])?outfit.itemsObjects[pieceIdx]:null;
+      tasteMemory.likedCombos=tasteMemory.likedCombos.filter(x=>x.sig!==sig);tasteMemory.dislikedCombos=tasteMemory.dislikedCombos.filter(x=>x.sig!==sig);
+      if(sentiment==='like'){
+        outfit.feedback='like';delete outfit.dislikeReason;
+        tasteMemory.likedCombos.unshift({sig,occasion:outfit.occasion||'',colors:cols,itemIds:ids,title:outfit.name,at:Date.now()});tasteMemory.likedCombos=tasteMemory.likedCombos.slice(0,40);
+        tasteMemory.likedColors=[...new Set([...cols,...tasteMemory.likedColors])].slice(0,12);tasteMemory.preferredSilhouettes=[...new Set([...fits,...tasteMemory.preferredSilhouettes])].slice(0,8);
+      }else{
+        outfit.feedback='dislike';
+        if(customNote){
+          outfit.customDislikeNote=customNote;outfit.dislikeReason=reason||customNote;
+          tasteMemory.customFeedbackNotes=tasteMemory.customFeedbackNotes||[];
+          tasteMemory.customFeedbackNotes=tasteMemory.customFeedbackNotes.filter(n=>(typeof n==='string'?n:n.note)!==customNote);
+          tasteMemory.customFeedbackNotes.unshift({note:customNote,title:outfit.name,items:outfit.itemsUsed||[],at:Date.now()});
+          tasteMemory.customFeedbackNotes=tasteMemory.customFeedbackNotes.slice(0,25);
+        }else{outfit.dislikeReason=reason||'Disliked';}
+        if(dp&&!tasteMemory.dislikedPieces.includes(dp.name)){tasteMemory.dislikedPieces.unshift(dp.name);tasteMemory.dislikedPieces=tasteMemory.dislikedPieces.slice(0,20);}
+        if(reason===DISLIKE_REASONS[3]&&ids.length>=2){for(let a=0;a<Math.min(2,ids.length);a++)for(let b=a+1;b<Math.min(3,ids.length);b++){const pair=[ids[a],ids[b]].sort();if(!tasteMemory.avoidedPairs.some(p=>p[0]===pair[0]&&p[1]===pair[1]))tasteMemory.avoidedPairs.unshift(pair);}tasteMemory.avoidedPairs=tasteMemory.avoidedPairs.slice(0,40);}
+        tasteMemory.dislikedCombos.unshift({sig,occasion:outfit.occasion||'',colors:cols,itemIds:ids,reason:outfit.dislikeReason,customNote:customNote||'',dislikedPiece:dp?.name||'',title:outfit.name,at:Date.now()});tasteMemory.dislikedCombos=tasteMemory.dislikedCombos.slice(0,40);
+      }
+      await saveTasteMemory();
+    }
+    async function rateGenOutfit(i,sent,rIdx=-1,pIdx=-1,dismiss=false){
+      const o=currentGeneratedOutfits[i];if(!o)return;
+      const reason=rIdx>=0?DISLIKE_REASONS[rIdx]:(dismiss?'Dismissed look':'');
+      await applyFeedback(o,sent,reason,pIdx);
+      if(dismiss){currentGeneratedOutfits.splice(i,1);showToast('Look dismissed & preference learned');}
+      else showToast(sent==='like'?'Saved to Style DNA!':`Noted (${reason||'Disliked'})`);
+      renderGeneratedOutfits(currentGeneratedOutfits);
+    }
+    async function submitCustomDislikeGen(i){
+      const o=currentGeneratedOutfits[i],inp=document.getElementById(`gen-dislike-custom-${i}`);
+      const txt=(inp?.value||'').trim();if(!o)return;
+      if(!txt)return showToast('Type what did not work first');
+      await applyFeedback(o,'dislike',txt,-1,txt);
+      renderGeneratedOutfits(currentGeneratedOutfits);showToast('Learned your custom feedback in Style DNA!');
+    }
+    async function rateSavedOutfit(id,sent,rIdx=-1,pIdx=-1){
+      const o=savedOutfits.find(x=>x.id===id);if(!o)return;
+      const reason=rIdx>=0?DISLIKE_REASONS[rIdx]:'';
+      await applyFeedback(o,sent,reason,pIdx);await saveSavedOutfits();renderSavedOutfits();
+      showToast(sent==='like'?'Loved in Style DNA':`Noted (${reason||'Disliked'})`);
+    }
+    async function submitCustomDislikeSaved(id){
+      const o=savedOutfits.find(x=>x.id===id),inp=document.getElementById(`saved-dislike-custom-${id}`);
+      const txt=(inp?.value||'').trim();if(!o)return;
+      if(!txt)return showToast('Type what did not work first');
+      await applyFeedback(o,'dislike',txt,-1,txt);await saveSavedOutfits();renderSavedOutfits();showToast('Learned your custom feedback in Style DNA!');
+    }
+    function togglePanel(id){const el=document.getElementById(id);if(el)el.style.display=el.style.display==='none'?'flex':'none';}
+
+    async function swapSingleGarment(oIdx,pIdx,btn){
+      const o=currentGeneratedOutfits[oIdx];if(!o||!o.itemsObjects[pIdx])return;
+      const old=o.itemsObjects[pIdx];if(old.isAnchor||old.isCustomAnchor)return showToast('Unlock anchor first to swap');
+      const cands=items.filter(i=>i.category===old.category&&i.id!==old.id&&!i.inLaundry);
+      if(!cands.length)return showToast(`No other clean ${old.category.toLowerCase()} available`);
+      if(btn){btn.disabled=true;btn.innerHTML='<span class="spin"></span>';}
+      let chosen=null,gotAiTips=false;const key=getUserApiKey(),others=o.itemsObjects.filter((_,idx)=>idx!==pIdx);
+      if(key){
+        try{
+          const customFbs=(tasteMemory.customFeedbackNotes||[]).slice(0,8).map(n=>typeof n==='string'?n:n.note).join(' ; ')||'None';
+          const p=await callGemini(key,[{text:`Replace "${old.name}" in outfit with: ${others.map(formatGarmentFullSpec).join(' + ')}. Occasion:${o.occasion||'Casual'}. User dislikes/notes:${customFbs}.\nEditorial Rule: Interpret any casual notes, brands, or typos (e.g. "zudio's orlando oversized", "ankle lenght") accurately for proportion/drape, and rewrite them as clean, polished editorial fashion prose.\nCANDIDATES:\n${cands.map(c=>`[ID:${c.id}] Name:"${c.name}" | ${formatGarmentFullSpec(c)}`).join('\n')}\nReturn JSON:{"id":"...","whyItWorks":"...","stylingGuide":"...","stylingWatchouts":"2-3 specific practical wearing tips & watchouts tailored strictly to this updated outfit"}`}],true);
+          chosen=cands.find(c=>c.id===p.id)||cands[0];if(p.whyItWorks)o.whyItWorks=p.whyItWorks;if(p.stylingGuide)o.stylingGuide=p.stylingGuide;
+          if(p.stylingWatchouts){o.stylingWatchouts=p.stylingWatchouts;gotAiTips=true;}
+        }catch(e){}
+      }
+      if(!chosen){const t=(old._swapTurn||0)+1;chosen={...cands[t%cands.length],_swapTurn:t};const th=OCCASION_MATRIX[o.occasion]||OCCASION_MATRIX['Casual'];o.whyItWorks=`${th.why} Swapped in ${formatGarmentFullSpec(chosen)} for fresh balance.`;}
+      o.itemsObjects[pIdx]=chosen;o.itemsUsed=o.itemsObjects.map(x=>x.name);
+      if(!gotAiTips)o.stylingWatchouts=buildTailoredWatchouts(o.itemsObjects,o.occasion||'Casual',document.getElementById('selectedWeatherChip')?.value||'',profile,oIdx);
+      o.imagePrompt=buildVisualPrompt(o,profile,oIdx,OCCASION_MATRIX[o.occasion]||OCCASION_MATRIX['Casual']);
+      renderGeneratedOutfits(currentGeneratedOutfits);showToast(`Swapped ${old.name} → ${chosen.name}`);
+    }
+
+    async function loadSavedOutfits(){const s=await persistStoreGet(KEY_SAVED);savedOutfits=Array.isArray(s)?s.map(o=>({...o,occasion:normalizeOccasionName(o.occasion)})):[];updateNavCounts();}
+    async function saveSavedOutfits(){await persistStoreSet(KEY_SAVED,savedOutfits);updateNavCounts();}
+    const isOutfitSaved=o=>savedOutfits.some(s=>s.name===o.name&&JSON.stringify(s.itemsUsed)===JSON.stringify(o.itemsUsed));
+    async function toggleSaveOutfit(i,btn){
+      const o=currentGeneratedOutfits[i];if(!o)return;
+      const ex=savedOutfits.findIndex(s=>s.name===o.name&&JSON.stringify(s.itemsUsed)===JSON.stringify(o.itemsUsed));
+      if(ex!==-1){savedOutfits.splice(ex,1);btn.classList.remove('saved');btn.innerHTML='<span>Save Look</span>';showToast('Removed from Lookbook');}
+      else{
+        const snap=JSON.parse(JSON.stringify(o));
+        snap.itemsObjects=(snap.itemsObjects||[]).map(resolveGarmentObject).filter(Boolean).map(it=>({id:it.id,category:it.category,subType:it.subType||'',name:it.name,color:it.color||'',accentColor:it.accentColor||'',fabric:it.fabric||'',fit:it.fit||'',pattern:it.pattern||'',cut:it.cut||'',note:it.note||'',photo:it.photo||'',isAnchor:!!it.isAnchor,isCustomAnchor:!!it.isCustomAnchor}));
+        snap.itemsUsed=snap.itemsObjects.map(x=>x.name);
+        snap.imagePrompt=buildVisualPrompt(snap,profile,i,OCCASION_MATRIX[snap.occasion]||OCCASION_MATRIX['Casual']);
+        savedOutfits.unshift({id:uid(),...snap,wornDates:[],personalNote:'',savedAt:new Date().toLocaleDateString('en-US',{month:'short',day:'numeric'})});
+        btn.classList.add('saved');btn.innerHTML='<span>Saved ✓</span>';showToast('Saved to Lookbook');
+      }
+      await saveSavedOutfits();
+    }
+    async function deleteSavedOutfit(id){const i=savedOutfits.findIndex(o=>o.id===id);if(i===-1)return;undoHistoryStack.push({type:'outfit',data:savedOutfits[i],index:i});savedOutfits.splice(i,1);await saveSavedOutfits();renderSavedOutfits();showToast('Look removed',true);}
+    async function markLookWornToday(id){const l=savedOutfits.find(o=>o.id===id);if(!l)return;const td=new Date().toISOString().slice(0,10);l.wornDates=l.wornDates||[];if(!l.wornDates.includes(td))l.wornDates.unshift(td);await saveSavedOutfits();renderSavedOutfits();showToast(`Marked worn today (${l.wornDates.length}x)`);}
+    async function saveLookPersonalNote(id){const l=savedOutfits.find(o=>o.id===id),inp=document.getElementById(`saved-note-input-${id}`);if(!l||!inp)return;l.personalNote=inp.value.trim();await saveSavedOutfits();renderSavedOutfits();showToast('Note saved');}
+    function handleSavedSearch(){renderSavedOutfits();}
+    function filterSavedByTag(tag){activeFilterTag=tag;document.querySelectorAll('#savedOccasionPills .pill').forEach(b=>b.classList.toggle('active',b.dataset.occ===tag));renderSavedOutfits();}
+    const getOutfitOccasion=o=>o.occasion?normalizeOccasionName(o.occasion):(Object.keys(OCCASION_MATRIX).find(k=>o.whyItWorks&&o.whyItWorks.startsWith(OCCASION_MATRIX[k].why))||'');
+    function getFilteredSavedOutfits(){
+      const q=(document.getElementById('savedSearchInput')?.value||'').toLowerCase();
+      return savedOutfits.filter(o=>(activeFilterTag==='All'||getOutfitOccasion(o)===activeFilterTag||(o.name&&o.name.toLowerCase().includes(activeFilterTag.toLowerCase())))&&(!q||o.name.toLowerCase().includes(q)||(o.personalNote&&o.personalNote.toLowerCase().includes(q))||(o.itemsObjects&&o.itemsObjects.some(i=>(i.name||'').toLowerCase().includes(q)))||(o.whyItWorks&&o.whyItWorks.toLowerCase().includes(q))));
+    }
+    function promptExportLookbookPDF(){
+      if(!savedOutfits.length)return showToast('No saved looks to export');
+      const f=getFilteredSavedOutfits();
+      if(f.length<savedOutfits.length&&f.length>0){
+        showDialog('Export Lookbook PDF',`Showing ${f.length} filtered look(s) out of ${savedOutfits.length} saved.`,[
+          {label:`Export Filtered (${f.length})`,primary:true,action:()=>{try{window.print();}catch(e){showToast('Print blocked');}}},
+          {label:`Export All (${savedOutfits.length})`,action:()=>{filterSavedByTag('All');document.getElementById('savedSearchInput').value='';renderSavedOutfits();setTimeout(()=>{try{window.print();}catch(e){}},120);}},
+          {label:'Cancel'}
+        ]);
+      }else{try{window.print();}catch(e){showToast('Print blocked');}}
+    }
+
+    function renderSavedOutfits(){
+      const c=document.getElementById('savedOutfitsContainer'),f=getFilteredSavedOutfits();
+      document.getElementById('savedCountLabel').innerText=`${f.length} of ${savedOutfits.length} saved look${savedOutfits.length===1?'':'s'}`;
+      if(!savedOutfits.length){c.innerHTML=`<div class="empty-card"><div class="empty-icon"><svg width="24" height="24" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 5a2 2 0 012-2h10a2 2 0 012 2v16l-7-3.5L5 21V5z"/></svg></div><h3 class="empty-title">Your Lookbook is Empty</h3><p class="empty-desc">Save outfits from Create Outfits to build your signature lookbook.</p><button type="button" class="btn-primary" onclick="navigateTo('Outfits')">Explore &amp; Curate Outfits</button></div>`;return;}
+      if(!f.length){c.innerHTML=`<div class="empty-card" style="padding:24px;"><p class="empty-desc">No saved looks match filters in ${escapeHtml(activeFilterTag)}.</p><button type="button" class="btn-primary" style="font-size:11px;padding:6px 14px;min-height:40px;" onclick="document.getElementById('savedSearchInput').value='';filterSavedByTag('All')">Reset Filters</button></div>`;return;}
+      c.innerHTML=f.map((o,idx)=>{
+        const res=(o.itemsObjects||[]).map(s=>{
+          if(s?.isCustomAnchor)return s;
+          const live=(s?.id?items.find(it=>it.id===s.id):null)||findWardrobeItem(s?.name);
+          if(live)return{...live,isAnchor:!!s?.isAnchor};
+          const resolved=resolveGarmentObject(s);
+          return resolved?{...resolved,_archived:true}:null;
+        }).filter(Boolean);
+        const wd=o.wornDates||[], lw=wd[0]?`Last worn: ${wd[0]} (${wd.length}x)`:'Not worn yet';
+        const occKey=getOutfitOccasion(o)||'Casual';
+        const watchouts=o.stylingWatchouts||buildTailoredWatchouts(res,occKey,'',profile,idx);
+        const freshPrompt=buildVisualPrompt({...o,itemsObjects:res},profile,idx,OCCASION_MATRIX[occKey]||OCCASION_MATRIX['Casual']);
+        return`<div class="outfit-card">${renderVisualStudioBoard({...o,itemsObjects:res})}<div class="outfit-cnt">
+          <div class="card-row"><div><h3 class="section-title">${escapeHtml(o.name)}</h3><span class="header-meta">Saved ${o.savedAt||'recently'}${o.occasion?' • '+escapeHtml(normalizeOccasionName(o.occasion)):''} • ${lw}</span></div><button type="button" class="icon-btn delete" onclick="deleteSavedOutfit('${o.id}')"><svg width="18" height="18" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"/></svg></button></div>
+          <div class="tags">${res.map(it=>`<span class="tag ${it.isAnchor||it.isCustomAnchor?'anchor-tag':''} ${it._archived?'archived-tag':''}">${escapeHtml(it.name||it)}${it._archived?' • Archived item':''}</span>`).join('')}</div>
+          <div class="outfit-actions-row">
+            <button type="button" class="btn-feedback" onclick="markLookWornToday('${o.id}')">✓ Mark Worn Today</button>
+            <button type="button" class="btn-feedback" onclick="togglePanel('saved-note-edit-${o.id}')">${o.personalNote?'✎ Edit Note':'+ Note'}</button>
+            <button type="button" class="btn-feedback ${o.feedback==='like'?'liked':''}" onclick="rateSavedOutfit('${o.id}','like')">♥ ${o.feedback==='like'?'Loved':'Love This'}</button>
+            <button type="button" class="btn-feedback ${o.feedback==='dislike'?'disliked':''}" onclick="togglePanel('saved-dislike-${o.id}')">✕ Dislike</button>
+          </div>
+          <div id="saved-note-edit-${o.id}" class="feedback-panel" style="display:none;"><input type="text" id="saved-note-input-${o.id}" value="${escapeHtml(o.personalNote||'')}" placeholder="e.g. Great for humid weather, swap shoes"><button type="button" class="btn-primary" style="min-height:40px;padding:8px 14px;" onclick="saveLookPersonalNote('${o.id}')">Save Note</button></div>
+          ${o.personalNote?`<p class="note-text">“${escapeHtml(o.personalNote)}”</p>`:''}
+          <div class="feedback-panel" id="saved-dislike-${o.id}" style="display:none;">
+            <span style="font-size:11px;font-weight:700;color:var(--muted);text-transform:uppercase;">What didn't work? (Pick or type below)</span>
+            <div class="chip-grid" style="margin-top:0;">${DISLIKE_REASONS.map((r,ri)=>`<button type="button" class="pill small ${o.dislikeReason===r?'active':''}" onclick="rateSavedOutfit('${o.id}','dislike',${ri})">${r}</button>`).join('')}<button type="button" class="pill small" onclick="togglePanel('saved-pieces-${o.id}')">Dislike specific piece...</button></div>
+            <div id="saved-pieces-${o.id}" class="chip-grid" style="display:none;margin-top:4px;">${res.map((it,pi)=>`<button type="button" class="pill small" onclick="rateSavedOutfit('${o.id}','dislike',-1,${pi})">Avoid ${escapeHtml(it.name)}</button>`).join('')}</div>
+            <div class="custom-fb-row"><input type="text" id="saved-dislike-custom-${o.id}" value="${escapeHtml(o.customDislikeNote||'')}" placeholder="Or type what didn't work (e.g. too warm, avoid wool)..." style="flex:1;min-height:40px;font-size:13px;" onkeydown="if(event.key==='Enter'){event.preventDefault();submitCustomDislikeSaved('${o.id}');}"><button type="button" class="btn-primary" style="min-height:40px;padding:8px 14px;font-size:11px;" onclick="submitCustomDislikeSaved('${o.id}')">Save</button></div>
+          </div>
+          <div style="display:flex;flex-direction:column;gap:6px;"><span class="brand-eyebrow">Stylist Rationale</span><p style="font-size:13px;color:var(--text-soft);line-height:1.55;">${escapeHtml(o.whyItWorks)}</p></div>
+          <div style="display:flex;flex-direction:column;gap:6px;"><span class="brand-eyebrow">Drape, Tuck &amp; Layer Guide</span><p style="font-size:13px;color:var(--text-soft);line-height:1.55;">${escapeHtml(o.stylingGuide)}</p></div>
+          <div class="watchout-box"><span class="brand-eyebrow" style="margin-bottom:0;">Styling Tips &amp; Fit Watchouts</span><p>${escapeHtml(watchouts)}</p></div>
+          <div class="callout"><strong>Stylist Rule:</strong> ${escapeHtml(o.whatToAvoid)}</div>
+          <div class="prompt-box"><div style="display:flex;justify-content:space-between;align-items:center;"><span style="font-size:10px;font-weight:700;text-transform:uppercase;color:var(--accent);">Studio AI Prompt</span><button type="button" class="btn-copy" data-prompt="${escapeHtml(freshPrompt)}" onclick="copyPromptFromElement(this)">Copy Prompt</button></div><p class="prompt-txt">“${escapeHtml(freshPrompt)}”</p></div>
+        </div></div>`;
+      }).join('');
+    }
+
+    function renderOutfitsScreenInitialState(){
+      const c=document.getElementById('outfitsResults');if(currentGeneratedOutfits.length)return renderGeneratedOutfits(currentGeneratedOutfits);
+      c.innerHTML=`<div class="empty-card"><div class="empty-icon"><svg width="24" height="24" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 10V3L4 14h7v7l9-11h-7z"/></svg></div><h3 class="empty-title">Stylist Studio Ready</h3><p class="empty-desc">Pick an occasion, climate, or Anchor Piece above, then tap <strong>Generate Looks</strong>.</p></div>`;
+    }
+    function setupOutfitsInteractiveElements(){
+      document.querySelectorAll('#occasionChips .pill').forEach(b=>b.addEventListener('click',()=>{const v=b.dataset.val,c=document.getElementById('selectedOccasionChip').value;if(c===v){document.getElementById('selectedOccasionChip').value='';b.classList.remove('active');}else{document.querySelectorAll('#occasionChips .pill').forEach(x=>x.classList.remove('active'));document.getElementById('selectedOccasionChip').value=v;b.classList.add('active');}}));
+      document.querySelectorAll('#weatherChips .pill').forEach(b=>b.addEventListener('click',()=>{document.querySelectorAll('#weatherChips .pill').forEach(x=>x.classList.remove('active'));b.classList.add('active');document.getElementById('selectedWeatherChip').value=b.dataset.val;}));
+      document.querySelectorAll('#countSelector .stepper-btn').forEach(b=>b.addEventListener('click',()=>{document.querySelectorAll('#countSelector .stepper-btn').forEach(x=>x.classList.remove('active'));b.classList.add('active');document.getElementById('outfitCount').value=b.dataset.count;}));
+    }
+    function resolveOccasionTheme(chip,txt){
+      if(chip&&OCCASION_MATRIX[chip])return OCCASION_MATRIX[chip];
+      const r=(txt||'').toLowerCase();
+      if(r.includes('work')||r.includes('office'))return OCCASION_MATRIX['Work'];
+      if(r.includes('day date')||r.includes('brunch'))return OCCASION_MATRIX['Day Date'];
+      if(r.includes('date')||r.includes('dinner')||r.includes('night out'))return OCCASION_MATRIX['Night Out'];
+      if(r.includes('wedding'))return OCCASION_MATRIX['Wedding Guest'];
+      if(r.includes('party')||r.includes('cocktail'))return OCCASION_MATRIX['Evening Party'];
+      if(r.includes('travel')||r.includes('flight'))return OCCASION_MATRIX['Travel'];
+      if(r.includes('festive')||r.includes('festival'))return OCCASION_MATRIX['Festive'];
+      return OCCASION_MATRIX['Casual'];
+    }
+
+    function buildVisualPrompt(o,prof,i=0,th){
+      const g=(prof.gender||'').trim(), s=g==='Womenswear'?'standing female silhouette or feminine upright ghost mannequin':(g==='Menswear'?'standing male silhouette or tailored upright ghost mannequin':'upright standing androgynous silhouette or gender-neutral invisible ghost mannequin');
+      const sc=(th||OCCASION_MATRIX['Casual']).scene;
+      const rawSource=(o.itemsObjects&&o.itemsObjects.length)?o.itemsObjects:(o.itemsUsed||[]);
+      const resolvedList=[], seen=new Set();
+      rawSource.forEach(entry=>{
+        const r=resolveGarmentObject(entry);
+        if(!r)return;
+        const k=r.id||r.name.toLowerCase();
+        if(!seen.has(k)){seen.add(k);resolvedList.push(r);}
+      });
+      const fullSpecs=stripRawIdTokens(resolvedList.map(formatGarmentFullSpec).filter(Boolean).join(' | '));
+      const cleanGuide=sanitizeDetailVal(o.stylingGuide||'')||(o.stylingGuide||'');
+      const guidePart=cleanGuide?` Styling & drape: ${cleanGuide}.`:'';
+      return`High-fashion full-length standing editorial lookbook photograph of "${o.name}", modeled on a ${s}. EXACT items worn upright on body (preserve every valid motif, pendant, embroidery, cut, rise, length, material, and fit verbatim): ${fullSpecs}.${guidePart} Camera: ${sc.perspective}. Lighting: ${sc.lighting}. Studio: ${sc.surface}. Finish: ${sc.finish}. Strictly NOT a flat-lay, garments worn upright with all motifs, pendants, and embroidery clearly visible.`;
+    }
+    function renderVisualStudioBoard(o){
+      const rawList=(o.itemsObjects&&o.itemsObjects.length)?o.itemsObjects:(o.itemsUsed||[]);
+      const resolved=rawList.map(resolveGarmentObject).filter(Boolean);
+      return`<div class="studio-board"><div class="studio-board-top"><span class="studio-badge">Lookbook Studio Board</span><span style="font-size:10px;font-weight:700;color:var(--muted);text-transform:uppercase;">Wardrobe Palette</span></div><div class="studio-grid">${resolved.map(it=>{
+        const validCol=!isPlaceholderVal(it.color,['tone','color','statement'])?sanitizeDetailVal(it.color):'';
+        const rawColor=validCol||inferColorFromText(`${it.name||''} ${it.pattern||''} ${it.note||''}`)||'';
+        const cleanAccent=sanitizeDetailVal(it.accentColor||'');
+        const accentDiff=cleanAccent&&cleanAccent.toLowerCase()!==rawColor.toLowerCase()?cleanAccent:'';
+        const c1=getColorCode(rawColor||it.name);
+        const c2=accentDiff?getColorCode(accentDiff):'';
+        const bgStyle=c2?`linear-gradient(135deg, ${c1} 62%, ${c2} 100%)`:c1;
+        const displayCol=rawColor||(it.category||'Piece');
+        const labelTxt=`${it.isAnchor||it.isCustomAnchor?'⚓ ':''}${displayCol}${accentDiff?' + '+accentDiff:''}`;
+        const matTxt=!isPlaceholderVal(it.fabric,['material','fabric'])?sanitizeDetailVal(it.fabric):'';
+        const fitTxt=(sanitizeDetailVal(it.fit||'')&&it.fit.toLowerCase()!=='featured')?sanitizeDetailVal(it.fit):'';
+        const patTxt=(sanitizeDetailVal(it.pattern||'')&&it.pattern.toLowerCase()!=='solid')?sanitizeDetailVal(it.pattern):'';
+        const metaParts=[matTxt,fitTxt,patTxt].filter(Boolean);
+        return`<div class="studio-item-tile ${it.isAnchor||it.isCustomAnchor?'is-anchor':''}">${it.photo?`<img src="${it.photo}" alt="${escapeHtml(it.name)}" class="studio-item-img">`:`<div class="studio-color-chip" style="background:${bgStyle};${getChipTextStyle(c1)}">${escapeHtml(labelTxt)}</div>`}<div class="studio-item-name">${escapeHtml(it.name||'Item')}</div>${metaParts.length?`<div class="studio-item-meta">${escapeHtml(metaParts.join(' • '))}</div>`:''}</div>`;
+      }).join('')}</div><span style="font-size:11px;font-weight:600;color:var(--accent);">Tailored for ${escapeHtml(o.name)}</span></div>`;
+    }
+
+    function startLoader(){const m=['Analyzing materials & drape...','Preserving motifs, pendants & cuts...','Writing outfit-specific styling watchouts...','Checking Style DNA & custom dislikes...'];let i=0;document.getElementById('loaderStatusMsg').innerText=m[0];document.getElementById('outfitsLoader').style.display='flex';clearInterval(loaderInterval);loaderInterval=setInterval(()=>{i=(i+1)%m.length;const e=document.getElementById('loaderStatusMsg');if(e)e.innerText=m[i];},1400);}
+    function stopLoader(){clearInterval(loaderInterval);document.getElementById('outfitsLoader').style.display='none';}
+    async function saveRecentBatch(list,occ){if(!list?.length)return;recentBatches.unshift({id:uid(),occasion:occ,count:list.length,at:new Date().toLocaleTimeString([],{hour:'2-digit',minute:'2-digit'}),looks:JSON.parse(JSON.stringify(list))});recentBatches=recentBatches.slice(0,2);await persistStoreSet(KEY_BATCHES,recentBatches);renderRecentBatchesTray();}
+    function renderRecentBatchesTray(){
+      const b=document.getElementById('recentBatchesBox'),l=document.getElementById('recentBatchesList'),c=document.getElementById('recentBatchesCount');if(!b||!l)return;
+      if(!recentBatches.length){b.style.display='none';return;}b.style.display='flex';c.innerText=recentBatches.length;
+      l.innerHTML=recentBatches.map((x,i)=>`<div class="outfit-piece-row"><div class="outfit-piece-info"><div class="outfit-piece-name">${escapeHtml(x.occasion||'Batch')} (${x.count} look${x.count===1?'':'s'})</div><div class="outfit-piece-sub">Generated at ${escapeHtml(x.at)}</div></div><button type="button" class="btn-mini-swap" onclick="restoreRecentBatch(${i})">Restore</button></div>`).join('');
+    }
+    function restoreRecentBatch(i){const b=recentBatches[i];if(!b)return;currentGeneratedOutfits=JSON.parse(JSON.stringify(b.looks));renderGeneratedOutfits(currentGeneratedOutfits);showToast('Restored recent batch');}
+
+    async function generateOutfits(forceBuiltin=false){
+      if(!validateWardrobeForOutfits())return;
+      const anchor=getAnchorBundle(), count=Math.min(5,Math.max(1,parseInt(document.getElementById('outfitCount').value,10)||5));
+      const chipOcc=document.getElementById('selectedOccasionChip').value, weather=document.getElementById('selectedWeatherChip').value, custom=document.getElementById('occasionCustom').value.trim();
+      const occDesc=[chipOcc,weather?`Weather:${weather}`:'',custom].filter(Boolean).join(' — ')||'Casual', theme=resolveOccasionTheme(chipOcc,custom);
+      const occKey=Object.keys(OCCASION_MATRIX).find(k=>OCCASION_MATRIX[k]===theme)||'Casual';
+      const btn=document.getElementById('btnGenerateOutfits'),res=document.getElementById('outfitsResults'),errBox=document.getElementById('aiErrorBox');
+      errBox.style.display='none';btn.disabled=true;btn.innerText='Consulting Stylist...';res.innerHTML='';startLoader();
+      if(currentGeneratedOutfits.length)await saveRecentBatch(currentGeneratedOutfits,currentGeneratedOutfits[0]?.occasion||'Previous');
+      const key=forceBuiltin?'':getUserApiKey();
+      try{
+        let list=key?await fetchGeminiOutfits(key,count,occDesc,weather,anchor,theme):(await new Promise(r=>setTimeout(r,350)),generateBuiltinOutfits(count,occDesc,weather,anchor,theme));
+        list.forEach((o,i)=>{
+          o.occasion=occKey;
+          o.itemsObjects=(o.itemsObjects||[]).map(resolveGarmentObject).filter(Boolean);
+          o.itemsUsed=o.itemsObjects.map(x=>x.name);
+          if(!o.stylingWatchouts)o.stylingWatchouts=buildTailoredWatchouts(o.itemsObjects,occKey,weather,profile,i);
+          o.imagePrompt=buildVisualPrompt(o,profile,i,theme);
+        });
+        currentGeneratedOutfits=list;renderGeneratedOutfits(list,count);
+      }catch(err){
+        errBox.className='error-banner';errBox.style.display='flex';
+        errBox.innerHTML=`<span><strong>AI Request Interrupted:</strong> ${escapeHtml(err.message||'Network/JSON error')}. Inputs preserved.</span><div style="display:flex;gap:8px;flex-wrap:wrap;"><button type="button" class="btn-primary" style="min-height:40px;padding:8px 16px;" onclick="generateOutfits(false)">Retry AI</button><button type="button" class="btn-secondary" style="min-height:40px;padding:8px 14px;" onclick="generateOutfits(true)">Use Built-In Offline Stylist</button></div>`;
+      }finally{stopLoader();btn.disabled=false;btn.innerText='Generate Looks';}
+    }
+
+    const hasAvoidedPair=ids=>tasteMemory.avoidedPairs.some(p=>ids.includes(p[0])&&ids.includes(p[1]));
+    function scoreItem(it,w){
+      let s=0,se=(it.season||'').toLowerCase();
+      if(w==='Hot & Humid'){if(se.includes('light'))s+=3;if(se.includes('warm'))s-=4;}
+      else if(w==='Chilly / Layering'||w==='Rainy'){if(se.includes('warm'))s+=3;if(se.includes('light'))s-=2;}
+      if(tasteMemory.dislikedPieces.some(n=>n.toLowerCase()===(it.name||'').toLowerCase()))s-=6;
+      if(tasteMemory.likedColors.some(c=>(it.color||'').toLowerCase().includes(c.toLowerCase())))s+=2;
+      if(savedOutfits.filter(x=>(x.wornDates||[]).length).slice(0,3).some(x=>(x.itemsObjects||[]).some(y=>y.id===it.id)))s-=1;
+      (tasteMemory.customFeedbackNotes||[]).forEach(entry=>{
+        const note=(typeof entry==='string'?entry:entry.note||'').toLowerCase();
+        const negTokens=[it.color,it.fabric,it.fit].filter(v=>v&&v.length>=3).map(v=>v.toLowerCase());
+        negTokens.forEach(tok=>{if(new RegExp(`\\b(no|avoid|hate|dislike|not)\\s+${tok.replace(/[.*+?^${}()|[\]\\]/g,'\\$&')}\\b`).test(note))s-=4;});
+        if(it.name&&it.name.length>=4&&note.includes(it.name.toLowerCase()))s-=3;
+      });
+      return s;
+    }
+
+    function generateBuiltinOutfits(count,occ,weather,anchor,theme){
+      const aids=new Set(anchor.wardrobeAnchors.map(a=>a.id)),avail=items.filter(i=>!i.inLaundry||aids.has(i.id)),rk=a=>[...a].sort((x,y)=>scoreItem(y,weather)-scoreItem(x,weather));
+      const tops=rk(avail.filter(i=>i.category==='Tops')),bots=rk(avail.filter(i=>i.category==='Bottoms')),ones=rk(avail.filter(i=>i.category==='One-Pieces / Suits')),outs=rk(avail.filter(i=>i.category==='Outerwear')),shoes=rk(avail.filter(i=>i.category==='Footwear')),acc=rk(avail.filter(i=>i.category==='Accessories'));
+      const bags=acc.filter(a=>(a.subType||'').toLowerCase().includes('bag')),otherAcc=acc.filter(a=>!(a.subType||'').toLowerCase().includes('bag'));
+      const cColor=anchor.customText?(inferColorFromText(anchor.customText)||'Statement'):'Statement';
+      const cObj=anchor.customText?{id:'custom-anchor',category:'Statement Piece',subType:'Custom',name:anchor.customText,color:cColor,fabric:'Centerpiece',fit:'featured',isCustomAnchor:true}:null;
+      const combos=[],seen=new Set(),disSigs=new Set(tasteMemory.dislikedCombos.map(d=>d.sig));
+      const push=arr=>{
+        const cl=[],ids=new Set();
+        anchor.wardrobeAnchors.forEach(a=>{if(!ids.has(a.id)){ids.add(a.id);cl.push({...a,isAnchor:true});}});
+        if(cObj&&!ids.has(cObj.id)){ids.add(cObj.id);cl.push(cObj);}
+        arr.filter(Boolean).forEach(x=>{if(!ids.has(x.id)){ids.add(x.id);cl.push(x);}});
+        const f=cl.some(x=>x.category==='One-Pieces / Suits')?cl.filter(x=>x.isAnchor||x.isCustomAnchor||(x.category!=='Tops'&&x.category!=='Bottoms')):cl;
+        if(f.length<2&&!cObj)return;const il=f.map(x=>x.id);if(hasAvoidedPair(il))return;const sig=[...il].sort().join('|');if(seen.has(sig)||disSigs.has(sig))return;seen.add(sig);combos.push(f);
+      };
+      const oc=weather==='Hot & Humid'?[null,...outs]:(outs.length?[...outs,null]:[null]),sc=shoes.length?shoes:[null],bc=bags.length?[...bags,null]:[null],ac=otherAcc.length?[...otherAcc,null]:[null];
+      const aOne=anchor.wardrobeAnchors.some(a=>a.category==='One-Pieces / Suits')||(cObj&&/(dress|gown|jumpsuit|saree|lehenga|suit|co-ord)/i.test(cObj.name)),aT=anchor.wardrobeAnchors.some(a=>a.category==='Tops'),aB=anchor.wardrobeAnchors.some(a=>a.category==='Bottoms');
+      if(aOne){for(const o of oc)for(const s of sc)for(const b of bc)for(const x of ac){push([o,s,b,x]);if(combos.length>=count*3)break;}}
+      else{
+        for(const t of(aT?[null]:(tops.length?tops:[null])))for(const b of(aB?[null]:(bots.length?bots:[null])))for(const o of oc)for(const s of sc)for(const g of bc)for(const x of ac){if(!t&&!b&&!aT&&!aB)continue;push([t,b,o,s,g,x]);if(combos.length>=count*3)break;}
+        if(!aT&&!aB)for(const op of ones)for(const o of oc)for(const s of sc)for(const x of ac){push([op,o,s,bc[0],x]);if(combos.length>=count*3)break;}
+      }
+
+      const uniqueCount=combos.length;if(!uniqueCount)return[];
+      const outList=[];
+      for(let i=0;i<count;i++){
+        const isVar=i>=uniqueCount, objs=combos[i%uniqueCount];
+        const h=objs.find(x=>x.isAnchor||x.isCustomAnchor)||objs[0],out=objs.find(x=>x.category==='Outerwear'),hasA=anchor.wardrobeAnchors.length||anchor.customText;
+        const detailsCallout=objs.map(x=>sanitizeDetailVal(x.note)||sanitizeDetailVal(x.pattern)).filter(v=>v&&v.toLowerCase()!=='solid').slice(0,2).join('; ');
+        const an=hasA?`Built around your locked anchor (${h.name}). `:'',bn=(profile.bodyShape&&profile.bodyShape!=='Unsure')?`Balanced for ${profile.bodyShape.toLowerCase()} proportions. `:'',sn=profile.skinTone?`Complements ${profile.skinTone}.`:`Pairs ${h?.color||'tones'} harmoniously.`;
+        outList.push({
+          name:theme.titles[i%theme.titles.length]+(isVar?' (Styling Variation)':''),isVariation:isVar,uniqueBaseCount:uniqueCount,
+          itemsObjects:objs,itemsUsed:objs.map(x=>x.name),
+          whyItWorks:`${an}${theme.why} ${detailsCallout?`Highlights ${detailsCallout}. `:''}${bn}${sn}${weather?` Tuned for ${weather.toLowerCase()}.`:''}`,
+          stylingGuide:`${theme.tucks[i%theme.tucks.length]} ${out&&out.id!==h.id?`Layer ${out.name} cleanly.`:''}`,
+          stylingWatchouts:buildTailoredWatchouts(objs,occ,weather,profile,i),
+          whatToAvoid:theme.avoids[i%theme.avoids.length],imagePrompt:''
+        });
+      }
+      return outList;
+    }
+
+    async function fetchGeminiOutfits(key,count,occ,weather,anchor,theme){
+      const aids=new Set(anchor.wardrobeAnchors.map(a=>a.id)),avail=items.filter(i=>!i.inLaundry||aids.has(i.id));
+      const ctx=avail.map(i=>`[ID:${i.id}] Name:"${i.name}" | RawUserSpec: ${formatGarmentFullSpec(i)} | RawNotes:"${i.note||''}" | RawCut:"${i.cut||''}" | Cat:${i.category} | Formality:${i.formality||''} | Season:${i.season||''}`).join('\n');
+      const pCtx=`Cut:${profile.gender||'Neutral'}|Aesthetics:${(profile.aesthetics||[]).join(',')||'Any'}|Age:${profile.age||'N/A'}|H:${profile.height?profile.height+profile.heightUnit:'N/A'}|Skin:${profile.skinTone||'Any'}(${profile.undertone||'Any'})|Body:${profile.bodyShape||'Any'}|Face:${profile.faceShape||'Any'}|Notes:${profile.notes||'None'}`;
+      const customFbs=(tasteMemory.customFeedbackNotes||[]).slice(0,10).map(n=>typeof n==='string'?n:`${n.note} (on ${n.title||'look'})`).join(' ; ')||'None';
+      const tCtx=`Liked:${tasteMemory.likedColors.join(',')||'Any'}|PreferredFits:${tasteMemory.preferredSilhouettes.join(',')||'Any'}|AvoidPieces:${tasteMemory.dislikedPieces.join(',')||'None'}|NeverPairIDs:${tasteMemory.avoidedPairs.map(p=>p.join('+')).join(',')||'None'}|UserTypedDislikes:${customFbs}|RecentWorn:${savedOutfits.filter(s=>(s.wornDates||[]).length).slice(0,5).map(s=>s.name).join(',')||'None'}`;
+      const ap=[];if(anchor.wardrobeAnchors.length)ap.push(`MUST include anchors in EVERY outfit: ${anchor.wardrobeAnchors.map(a=>`"${a.name}"`).join(', ')}`);if(anchor.customText)ap.push(`MUST center EVERY outfit around custom piece: "${anchor.customText}"`);
+      const prompt=`You are EnVogue, an elite editorial AI Fashion Stylist. ONLY use CLIENT WARDROBE (plus custom anchor if any).\nWARDROBE:\n${ctx}\nPROFILE:${pCtx}\nTASTE:${tCtx}\nOCCASION:${occ}\n${ap.join(';')}\n\nCRITICAL REQUIREMENTS:\n1. Return EXACTLY ${count} SEPARATE outfit objects inside the "outfits" array (outfits.length MUST equal ${count}, never stop at 1!). Vary layering, accessories, and styling angles if the closet is small.\n2. In "itemsUsed", ALWAYS return each chosen item's exact Name string from WARDROBE (never raw ID:... strings).\n3. EDITORIAL NORMALIZATION: Accurately interpret casual user notes, brand/line references, and typos in RawUserSpec/RawNotes/RawCut (e.g., "zudio's orlando oversized straight fit", "ankle lenght", "dosent have neckline") for true silhouette, proportion, and drape—while rewriting them into clean, polished editorial fashion descriptions inside your JSON fields ("whyItWorks", "stylingGuide", "stylingWatchouts", "whatToAvoid") without repeating raw typos or "none"/"N/A" placeholders.\n4. Preserve real motifs, pendants, and embroidery (e.g., Deathly Hallows pendant, cream chest embroidery) in polished editorial phrasing.\n5. Strictly respect ALL UserTypedDislikes and NeverPairIDs.\n6. For EACH outfit, include a unique, tailored "stylingWatchouts" string giving 2-3 specific practical wearing tips & things to look out for.\n7. Never put Tops/Bottoms with One-Pieces/Suits or multiple Bags.\nReturn ONLY JSON: {"outfits":[{"name":"Look 1","itemsUsed":["exact item Name"],"whyItWorks":"...","stylingGuide":"...","stylingWatchouts":"...","whatToAvoid":"..."},{"name":"Look 2 (${count} total required)","itemsUsed":["exact item Name"],"whyItWorks":"...","stylingGuide":"...","stylingWatchouts":"...","whatToAvoid":"..."}]}`;
+
+      const resJson=await callGemini(key,[{text:prompt}],true);
+      let parsed=Array.isArray(resJson?.outfits)?resJson.outfits:[];
+      const cColor=anchor.customText?(inferColorFromText(anchor.customText)||'Statement'):'Statement';
+      parsed.forEach((o,i)=>{
+        const mp=(o.itemsUsed||[]).map(n=>{
+          const rawStr=String(n||'').trim();
+          if(anchor.customText&&rawStr.toLowerCase().includes(anchor.customText.toLowerCase()))return{id:'custom-anchor',category:'Statement Piece',name:anchor.customText,color:cColor,fabric:'Centerpiece',fit:'featured',isCustomAnchor:true};
+          const f=findWardrobeItem(rawStr);
+          if(f)return aids.has(f.id)?{...f,isAnchor:true}:f;
+          const cleanName=stripRawIdTokens(rawStr);
+          if(!cleanName)return null;
+          return{id:uid(),name:cleanName,color:inferColorFromText(cleanName),fabric:''};
+        }).filter(Boolean);
+        anchor.wardrobeAnchors.forEach(a=>{if(!mp.some(m=>m.id===a.id))mp.unshift({...a,isAnchor:true});});
+        if(anchor.customText&&!mp.some(m=>m.isCustomAnchor))mp.unshift({id:'custom-anchor',category:'Statement Piece',name:anchor.customText,color:cColor,fabric:'Centerpiece',fit:'featured',isCustomAnchor:true});
+        o.itemsObjects=mp;o.itemsUsed=mp.map(m=>m.name);
+        if(!o.stylingWatchouts)o.stylingWatchouts=buildTailoredWatchouts(mp,occ,weather,profile,i);
+        o.imagePrompt=buildVisualPrompt(o,profile,i,theme);
+      });
+
+      if(parsed.length<count){
+        const fallback=generateBuiltinOutfits(count,occ,weather,anchor,theme);
+        const usedSigs=new Set(parsed.map(getOutfitSig));
+        for(const fb of fallback){if(parsed.length>=count)break;if(!usedSigs.has(getOutfitSig(fb))){usedSigs.add(getOutfitSig(fb));parsed.push(fb);}}
+        for(let idx=0;idx<fallback.length&&parsed.length<count;idx++){
+          const fb=fallback[idx];
+          parsed.push({...fb,name:`${fb.name} (Alt Styling)`,stylingWatchouts:buildTailoredWatchouts(fb.itemsObjects,occ,weather,profile,parsed.length)});
+        }
+      }
+      return parsed.slice(0,count);
+    }
+
+    function renderGeneratedOutfits(list,reqCount=list.length){
+      const c=document.getElementById('outfitsResults'),vis=document.getElementById('visualPreviewToggle').checked;c.innerHTML='';
+      if(!list.length){c.innerHTML='<div class="empty-card"><h3 class="empty-title">No Valid Pairings Available</h3><p class="empty-desc">Try unlocking anchors or clearing learned dislikes.</p></div>';return;}
+      const hasVar=list.some(x=>x.isVariation);
+      if(hasVar){const u=list[0]?.uniqueBaseCount||1;const n=document.createElement('div');n.className='info-banner';n.innerText=`Your current closet has ${u} unique item combination${u===1?'':'s'}; added ${list.length-u} distinct styling variation${list.length-u===1?'':'s'} so you get all ${list.length} looks.`;c.appendChild(n);}
+      else if(list.length<reqCount){const n=document.createElement('div');n.className='info-banner';n.innerText=`Showing ${list.length} unique combination${list.length===1?'':'s'} possible without repeating filler outfits.`;c.appendChild(n);}
+
+      list.forEach((o,i)=>{
+        const resolvedObjs=(o.itemsObjects||[]).map(resolveGarmentObject).filter(Boolean);
+        o.itemsObjects=resolvedObjs;
+        const saved=isOutfitSaved(o),card=document.createElement('div');card.className='outfit-card';
+        const piecesHtml=resolvedObjs.map((it,pi)=>{
+          const canSwap=!it.isAnchor&&!it.isCustomAnchor&&items.some(w=>w.id===it.id);
+          const colTxt=!isPlaceholderVal(it.color,['tone','color'])?sanitizeDetailVal(it.color):'';
+          const matTxt=!isPlaceholderVal(it.fabric,['material','fabric'])?sanitizeDetailVal(it.fabric):'';
+          const fitTxt=(sanitizeDetailVal(it.fit||'')&&it.fit.toLowerCase()!=='featured')?sanitizeDetailVal(it.fit):'';
+          const patTxt=(sanitizeDetailVal(it.pattern||'')&&it.pattern.toLowerCase()!=='solid')?sanitizeDetailVal(it.pattern):'';
+          const cutTxt=sanitizeDetailVal(it.cut||'');
+          const subParts=[`${colTxt}${matTxt&&matTxt.toLowerCase()!==colTxt.toLowerCase()?(colTxt?' ':'')+matTxt:''}`.trim(),patTxt,cutTxt,fitTxt].filter(Boolean);
+          return`<div class="outfit-piece-row ${it.isAnchor||it.isCustomAnchor?'is-anchor':''}"><div class="outfit-piece-info"><div class="outfit-piece-name">${it.isAnchor||it.isCustomAnchor?'⚓ ':''}${escapeHtml(it.name)}</div>${subParts.length?`<div class="outfit-piece-sub">${escapeHtml(subParts.join(' • '))}</div>`:''}</div>${canSwap?`<button type="button" class="btn-mini-swap" onclick="swapSingleGarment(${i},${pi},this)">⇄ Swap</button>`:''}</div>`;
+        }).join('');
+        const watchouts=o.stylingWatchouts||buildTailoredWatchouts(resolvedObjs,o.occasion||'Casual','',profile,i);
+        const promptTxt=buildVisualPrompt(o,profile,i,OCCASION_MATRIX[o.occasion]||OCCASION_MATRIX['Casual']);
+        o.imagePrompt=promptTxt;
+        card.innerHTML=`<div id="studio-board-slot-${i}"></div><div class="outfit-cnt">
+          <div class="card-row"><h3 class="section-title">${escapeHtml(o.name)}</h3><button type="button" class="btn-save-look ${saved?'saved':''}" onclick="toggleSaveOutfit(${i},this)"><span>${saved?'Saved ✓':'Save Look'}</span></button></div>
+          <div class="outfit-pieces-list">${piecesHtml}</div>
+          <div class="outfit-actions-row"><button type="button" class="btn-feedback ${o.feedback==='like'?'liked':''}" onclick="rateGenOutfit(${i},'like')">♥ ${o.feedback==='like'?'Loved':'Love This'}</button><button type="button" class="btn-feedback ${o.feedback==='dislike'?'disliked':''}" onclick="togglePanel('gen-dislike-${i}')">✕ ${o.feedback==='dislike'?'Disliked':'Dislike'}</button></div>
+          <div class="feedback-panel" id="gen-dislike-${i}" style="display:${o.feedback==='dislike'?'flex':'none'};">
+            <span style="font-size:11px;font-weight:700;color:var(--muted);text-transform:uppercase;">What didn't work? (Pick or type below — teaches AI)</span>
+            <div class="chip-grid" style="margin-top:0;">${DISLIKE_REASONS.map((r,ri)=>`<button type="button" class="pill small ${o.dislikeReason===r?'active':''}" onclick="rateGenOutfit(${i},'dislike',${ri})">${r}</button>`).join('')}<button type="button" class="pill small" onclick="togglePanel('gen-pieces-${i}')">Dislike specific piece...</button><button type="button" class="pill small" style="border-color:var(--danger);color:var(--danger);" onclick="rateGenOutfit(${i},'dislike',-1,-1,true)">Dismiss Look</button></div>
+            <div id="gen-pieces-${i}" class="chip-grid" style="display:none;margin-top:4px;">${resolvedObjs.map((it,pi)=>`<button type="button" class="pill small" onclick="rateGenOutfit(${i},'dislike',-1,${pi})">Avoid ${escapeHtml(it.name)}</button>`).join('')}</div>
+            <div class="custom-fb-row"><input type="text" id="gen-dislike-custom-${i}" value="${escapeHtml(o.customDislikeNote||'')}" placeholder="Or type what didn't work (e.g. sleeves too puffy, avoid beige)..." style="flex:1;min-height:40px;font-size:13px;" onkeydown="if(event.key==='Enter'){event.preventDefault();submitCustomDislikeGen(${i});}"><button type="button" class="btn-primary" style="min-height:40px;padding:8px 14px;font-size:11px;" onclick="submitCustomDislikeGen(${i})">Save</button></div>
+          </div>
+          <div style="display:flex;flex-direction:column;gap:6px;"><span class="brand-eyebrow">Stylist Rationale</span><p style="font-size:13px;color:var(--text-soft);line-height:1.55;">${escapeHtml(o.whyItWorks)}</p></div>
+          <div style="display:flex;flex-direction:column;gap:6px;"><span class="brand-eyebrow">Drape, Tuck &amp; Layer Guide</span><p style="font-size:13px;color:var(--text-soft);line-height:1.55;">${escapeHtml(o.stylingGuide)}</p></div>
+          <div class="watchout-box"><span class="brand-eyebrow" style="margin-bottom:0;">Styling Tips &amp; Fit Watchouts</span><p>${escapeHtml(watchouts)}</p></div>
+          <div class="callout"><strong>Stylist Rule:</strong> ${escapeHtml(o.whatToAvoid)}</div>
+          <div class="prompt-box"><div style="display:flex;justify-content:space-between;align-items:center;"><span style="font-size:10px;font-weight:700;text-transform:uppercase;color:var(--accent);">Standing Silhouette Prompt (${i+1}/${list.length})</span><button type="button" class="btn-copy" data-prompt="${escapeHtml(promptTxt)}" onclick="copyPromptFromElement(this)">Copy Prompt</button></div><p class="prompt-txt">“${escapeHtml(promptTxt)}”</p></div>
+        </div>`;
+        c.appendChild(card);
+        if(vis)setTimeout(()=>{const sl=document.getElementById(`studio-board-slot-${i}`);if(sl)sl.innerHTML=renderVisualStudioBoard(o);},i*35);
+      });
+    }
+
+    function setHeightUnit(u){profile.heightUnit=u;document.querySelectorAll('#heightUnitToggle .unit-btn').forEach(b=>b.classList.toggle('active',b.dataset.unit===u));const i=document.getElementById('profHeightVal');if(i)i.placeholder=u==='cm'?'e.g. 173':`e.g. 5'8"`; }
+    function handlePersistenceToggleChange(){const c=document.getElementById('profSaveToggle').checked;profile.saveOnDevice=c;try{localStorage.setItem(KEY_PERSIST,c?'1':'0');}catch(e){}showToast(c?'Device persistence ON':'Session-only mode ON');}
+    async function loadProfile(){
+      try{if(localStorage.getItem(KEY_PERSIST)==='0')profile.saveOnDevice=false;}catch(e){}
+      const l=await persistStoreGet(KEY_PROF,true);if(l)profile=Object.assign(profile,l);
+      if(!['gemini-3.5-flash-lite','gemini-2.5-flash-lite','gemini-3.6-flash'].includes(profile.model))profile.model=DEFAULT_MODEL;
+      document.getElementById('profGender').value=profile.gender||'';document.getElementById('profAge').value=profile.age||'';
+      document.getElementById('profHeightVal').value=profile.height||'';setHeightUnit(profile.heightUnit||'cm');
+      document.getElementById('profWeight').value=profile.weight||'';document.getElementById('profSkinTone').value=profile.skinTone||'';
+      document.getElementById('profUndertone').value=profile.undertone||'';document.getElementById('profBodyShape').value=profile.bodyShape||'';
+      document.getElementById('profFaceShape').value=profile.faceShape||'';document.getElementById('profNotes').value=profile.notes||'';
+      document.getElementById('profSaveToggle').checked=profile.saveOnDevice!==false;document.getElementById('profApiKey').value=getUserApiKey();
+      document.getElementById('profGeminiModel').value=profile.model;
+      updateChipUI('genderCutChips',profile.gender||'');updateSwatchUI(profile.skinTone);updateChipUI('undertoneChips',profile.undertone);updateChipUI('bodyShapeChips',profile.bodyShape);updateChipUI('faceShapeChips',profile.faceShape);updateAestheticsUI();updateProfileStatusBadge();updateAiModeBadge();
+    }
+    function updateProfileStatusBadge(){
+      const cnt=[profile.gender,profile.age,profile.height,profile.skinTone,profile.undertone,profile.bodyShape,profile.faceShape,profile.notes,(profile.aesthetics||[]).length?'1':''].filter(Boolean).length;
+      const b=document.getElementById('profileStatusBadge'),d=document.getElementById('dossierStatusBadge');
+      if(b){b.innerText=cnt?`${cnt} of 9 Configured`:'Uncalibrated';b.style.color=cnt?'var(--accent)':'var(--muted)';}
+      if(d)d.innerText=cnt?`Dossier: Calibrated (${cnt})`:'Dossier: Uncalibrated';
+    }
+    async function saveProfile(silent=false){
+      profile.gender=document.getElementById('profGender').value;profile.age=document.getElementById('profAge').value.trim();
+      profile.height=document.getElementById('profHeightVal').value.trim();profile.weight=document.getElementById('profWeight').value.trim();
+      profile.skinTone=document.getElementById('profSkinTone').value;profile.undertone=document.getElementById('profUndertone').value;
+      profile.bodyShape=document.getElementById('profBodyShape').value;profile.faceShape=document.getElementById('profFaceShape').value;
+      profile.notes=document.getElementById('profNotes').value.trim();profile.saveOnDevice=document.getElementById('profSaveToggle').checked;
+      profile.model=document.getElementById('profGeminiModel').value||DEFAULT_MODEL;
+      const rk=(document.getElementById('profApiKey').value||'').trim();
+      try{localStorage.setItem(KEY_PERSIST,profile.saveOnDevice?'1':'0');}catch(e){}
+      await persistStoreSet(KEY_PROF,profile,true);
+      if(profile.saveOnDevice){await EnVogueDB.set(KEY_CLOTHES,items);await EnVogueDB.set(KEY_SAVED,savedOutfits);try{localStorage.setItem(KEY_TASTE,JSON.stringify(tasteMemory));rk?localStorage.setItem(KEY_API,rk):localStorage.removeItem(KEY_API);sessionStorage.removeItem(KEY_PROF);sessionStorage.removeItem(KEY_API);}catch(e){}}
+      else{try{rk?sessionStorage.setItem(KEY_API,rk):sessionStorage.removeItem(KEY_API);localStorage.removeItem(KEY_PROF);localStorage.removeItem(KEY_API);}catch(e){}}
+      updateProfileStatusBadge();updateAiModeBadge();
+      if(!silent){showToast('Profile saved • Stylist calibrated');setTimeout(()=>navigateTo('Clothes'),500);}else showToast(rk?'API key saved locally':'API key cleared');
+    }
+    async function testGeminiConnection(){
+      const k=(document.getElementById('profApiKey').value||'').trim(),st=document.getElementById('apiTestStatus');
+      if(!k){st.innerText='Paste a Gemini API key first.';st.style.color='var(--danger)';return;}
+      st.innerText='Testing...';st.style.color='var(--muted)';profile.model=document.getElementById('profGeminiModel').value||DEFAULT_MODEL;
+      try{await callGemini(k,[{text:'Reply OK'}],false);await saveProfile(true);st.innerText=`✓ Connected to ${profile.model} & saved locally!`;st.style.color='var(--ok)';}
+      catch(e){st.innerText=`Failed: ${e.message}`;st.style.color='var(--danger)';}
+    }
+
+    function exportBackupData(){
+      const p={schemaVersion:SCHEMA_VERSION,clothes:items,saved:savedOutfits,profile,stylePreferencesMemory:tasteMemory,exportedAt:new Date().toISOString()};
+      const url=URL.createObjectURL(new Blob([JSON.stringify(p)],{type:'application/json'})),a=document.createElement('a');
+      a.href=url;a.download=`envogue_backup_v2_${new Date().toISOString().slice(0,10)}.json`;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),1000);showToast('Compact v2 backup downloaded');
+    }
+    async function applyImportedBackup(d,merge){
+      if(Array.isArray(d.clothes)){const inc=d.clothes.map(normalizeItem).filter(Boolean);if(merge){const ex=new Set(items.map(i=>i.id));inc.forEach(c=>{if(!ex.has(c.id))items.push(c);});}else items=inc;await saveClothes();}
+      if(Array.isArray(d.saved)){const incS=d.saved.map(o=>({...o,occasion:normalizeOccasionName(o.occasion)}));if(merge){const ex=new Set(savedOutfits.map(s=>s.id));incS.forEach(s=>{if(!ex.has(s.id))savedOutfits.push(s);});}else savedOutfits=incS;await saveSavedOutfits();}
+      const tm=d.stylePreferencesMemory||d.tasteMemory;if(tm&&typeof tm==='object'){tasteMemory=Object.assign(tasteMemory,tm);await saveTasteMemory();}
+      if(d.profile){profile=Object.assign(profile,d.profile);await saveProfile(true);await loadProfile();}
+      showToast('Backup restored!');navigateTo('Clothes');
+    }
+    function importBackupData(input){
+      if(!input.files?.[0])return;const r=new FileReader();
+      r.onload=e=>{try{const d=JSON.parse(e.target.result);showDialog('Restore JSON Backup',`Found ${Array.isArray(d.clothes)?d.clothes.length:0} garments & ${Array.isArray(d.saved)?d.saved.length:0} looks. Merge or replace?`,[{label:'Merge with Existing',primary:true,action:()=>applyImportedBackup(d,true)},{label:'Replace All Data',danger:true,action:()=>applyImportedBackup(d,false)},{label:'Cancel'}]);}catch(err){showToast('Invalid JSON backup file');}};
+      r.readAsText(input.files[0]);input.value='';
+    }
+
+    function confirmClearScope(scope){
+      const msgs={clothes:`Permanently erase all ${items.length} wardrobe garment(s)?`,saved:`Permanently erase all ${savedOutfits.length} saved look(s)?`,taste:'Clear your Learned Style DNA (likes, dislikes, avoided pairs, custom notes)?',profile:'Reset all profile calibration & local API key?',all:`Erase EVERYTHING (${items.length} clothes, ${savedOutfits.length} saved looks, taste DNA, and profile)?`};
+      showDialog('Confirm Reset',msgs[scope],[{label:'Yes, Erase',danger:true,action:()=>executeClearScope(scope)},{label:'Cancel'}]);
+    }
+    async function executeClearScope(scope){
+      if(scope==='clothes'||scope==='all'){items=[];lockedAnchorIds.clear();selectedGarmentIds.clear();await EnVogueDB.set(KEY_CLOTHES,[]);updateBatchUI();}
+      if(scope==='saved'||scope==='all'){savedOutfits=[];currentGeneratedOutfits=[];recentBatches=[];await EnVogueDB.set(KEY_SAVED,[]);await EnVogueDB.del(KEY_BATCHES);}
+      if(scope==='taste'||scope==='all'){tasteMemory={likedCombos:[],dislikedCombos:[],avoidedPairs:[],dislikedPieces:[],likedColors:[],preferredSilhouettes:[],customFeedbackNotes:[]};try{localStorage.removeItem(KEY_TASTE);sessionStorage.removeItem(KEY_TASTE);}catch(e){}}
+      if(scope==='profile'||scope==='all'){profile={gender:'',age:'',height:'',heightUnit:'cm',weight:'',aesthetics:[],skinTone:'',undertone:'',bodyShape:'',faceShape:'',notes:'',saveOnDevice:true,model:DEFAULT_MODEL};try{localStorage.removeItem(KEY_PROF);localStorage.removeItem(KEY_API);localStorage.removeItem(KEY_PERSIST);sessionStorage.clear();}catch(e){}}
+      undoHistoryStack=[];await loadProfile();renderClothes();renderSavedOutfits();renderOutfitsScreenInitialState();renderRecentBatchesTray();updateNavCounts();updateStorageUsageMeter();showToast('Cleared selected data');
+    }
+
+    function updateSwatchUI(v){document.querySelectorAll('#swatchGrid .swatch').forEach(b=>b.classList.toggle('active',b.dataset.tone===v));document.getElementById('selectedToneLabel').innerText=v?`Tone: ${v}`:'';}
+    function updateChipUI(id,v){document.querySelectorAll(`#${id} .pill`).forEach(b=>b.classList.toggle('active',b.dataset.value===v));}
+    function updateAestheticsUI(){const s=new Set(profile.aesthetics||[]);document.querySelectorAll('#aestheticChips .pill').forEach(b=>b.classList.toggle('active',s.has(b.dataset.value)));}
+    function setupProfileInteractiveElements(){
+      document.querySelectorAll('#swatchGrid .swatch').forEach(b=>b.addEventListener('click',()=>{const t=b.dataset.tone,i=document.getElementById('profSkinTone');i.value=(i.value===t)?'':t;updateSwatchUI(i.value);}));
+      [['genderCutChips','profGender'],['undertoneChips','profUndertone'],['bodyShapeChips','profBodyShape'],['faceShapeChips','profFaceShape']].forEach(([cid,iid])=>{
+        document.querySelectorAll(`#${cid} .pill`).forEach(b=>b.addEventListener('click',()=>{const v=b.dataset.value,i=document.getElementById(iid);i.value=(cid!=='genderCutChips'&&i.value===v)?'':v;updateChipUI(cid,i.value);}));
+      });
+      document.querySelectorAll('#aestheticChips .pill').forEach(b=>b.addEventListener('click',()=>{profile.aesthetics=profile.aesthetics||[];const v=b.dataset.value;if(profile.aesthetics.includes(v))profile.aesthetics=profile.aesthetics.filter(x=>x!==v);else{if(profile.aesthetics.length>=3)return showToast('Pick up to 3 aesthetics');profile.aesthetics.push(v);}updateAestheticsUI();}));
+    }
+
+    document.addEventListener('keydown',e=>{if(e.key==='Escape'){if(document.getElementById('appDialogModal').classList.contains('active'))closeAppDialog();else if(document.getElementById('itemModal').classList.contains('active'))attemptCloseModal();}});
+
+    async function bootEnVogueApp(){
+      try{
+        await EnVogueDB.open();await migrateLegacyStorage();await loadProfile();await loadClothes();await loadSavedOutfits();await loadTasteMemory();
+        const rb=await persistStoreGet(KEY_BATCHES);if(Array.isArray(rb))recentBatches=rb;
+        setupProfileInteractiveElements();setupOutfitsInteractiveElements();setupModalChipGroups();updateCategorySpecificFields();populateAnchorDropdown();renderClothes();updateNavCounts();
+      }catch(err){console.error('EnVogue boot error:',err);}
+    }
+    if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',bootEnVogueApp);else bootEnVogueApp();
+  </script>
+</body>
+</html>
