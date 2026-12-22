@@ -1230,9 +1230,7 @@
       return OCCASION_MATRIX['Casual'];
     }
 
-    function buildVisualPrompt(o,prof,i=0,th){
-      const g=(prof.gender||'').trim(), s=g==='Womenswear'?'standing female silhouette or feminine upright ghost mannequin':(g==='Menswear'?'standing male silhouette or tailored upright ghost mannequin':'upright standing androgynous silhouette or gender-neutral invisible ghost mannequin');
-      const sc=(th||OCCASION_MATRIX['Casual']).scene;
+      function buildVisualPrompt(o,prof,i=0,th){
       const rawSource=(o.itemsObjects&&o.itemsObjects.length)?o.itemsObjects:(o.itemsUsed||[]);
       const resolvedList=[], seen=new Set();
       rawSource.forEach(entry=>{
@@ -1241,6 +1239,10 @@
         const k=r.id||r.name.toLowerCase();
         if(!seen.has(k)){seen.add(k);resolvedList.push(r);}
       });
+      const hasDressOrSkirt=resolvedList.some(r=>r.category==='One-Pieces / Suits'||/\b(dress|gown|skirt|saree|lehenga)\b/i.test(`${r.name||''} ${r.subType||''}`));
+      const liveCut=(document.getElementById('profGender')?.value??prof.gender??'').trim();
+      const s=liveCut==='Womenswear'?'standing female editorial model':(liveCut==='Menswear'&&!hasDressOrSkirt?'standing male editorial model':'3D invisible ghost mannequin');
+      const sc=(th||OCCASION_MATRIX['Casual']).scene;
       const fullSpecs=stripRawIdTokens(resolvedList.map(formatGarmentFullSpec).filter(Boolean).join(' | '));
       const cleanGuide=sanitizeDetailVal(o.stylingGuide||'')||(o.stylingGuide||'');
       const guidePart=cleanGuide?` Styling & drape: ${cleanGuide}.`:'';
